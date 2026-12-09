@@ -206,6 +206,11 @@
             <span id="family-checks-count" role="status" class="inline-flex items-center justify-center min-w-6 h-6 px-2 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-md tabular-nums">3</span>
           </div>
 
+          <button id="btn-admin-toggle" type="button" title="Admin Lock / Unlock Delete Access" aria-label="Admin access" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+            <span id="admin-lock-icon" class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+            <span id="admin-lock-label" class="hidden sm:inline font-label text-label-md">Admin</span>
+          </button>
+
           <button id="btn-theme-toggle" type="button" aria-label="Toggle dark mode" class="w-9 h-9 rounded-full inline-flex items-center justify-center border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
             <span id="theme-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">dark_mode</span>
           </button>
@@ -425,10 +430,31 @@
         </div>
       </section>
 
-      <!-- Recent Family Checks Section -->
-      <section id="recent-checks" class="flex flex-col gap-gutter-md">
+      <!-- Visitor Local Scans Section (browser localStorage only) -->
+      <section id="visitor-checks-section" class="hidden flex flex-col gap-gutter-md">
         <div class="flex items-center justify-between gap-gutter-md">
-          <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Recent family medicine checks</h2>
+          <div class="flex items-center gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Your recent scans</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-sm">This browser</span>
+          </div>
+          <span id="visitor-checks-subtitle" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">0 local scans</span>
+        </div>
+
+        <div id="visitor-checks-grid" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+          <!-- Populated dynamically from browser localStorage -->
+        </div>
+      </section>
+
+      <!-- Recent Family Checks Section (Protected Admin History) -->
+      <section id="recent-checks" class="flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Recent family medicine checks</h2>
+            <span id="admin-history-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm">
+              <span class="material-symbols-outlined text-label-md" aria-hidden="true">shield_lock</span>
+              <span>Protected</span>
+            </span>
+          </div>
           <span id="recent-checks-subtitle" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Showing 3 verified strips</span>
         </div>
 
@@ -466,6 +492,40 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- Admin PIN Unlock Modal -->
+    <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-light-on-surface/50 backdrop-blur-[1px] flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+      <form id="admin-pin-form" class="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-xl border border-light-outline-variant dark:border-dark-outline-variant max-w-sm w-full p-gutter-lg flex flex-col gap-gutter-md surface-enter">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-primary dark:text-dark-primary" aria-hidden="true">admin_panel_settings</span>
+            <h2 id="admin-modal-title" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Admin Unlock</h2>
+          </div>
+          <button id="btn-close-admin" type="button" aria-label="Close admin modal" class="w-8 h-8 rounded-full inline-flex items-center justify-center hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          Enter the Admin PIN to manage or delete saved Family Checks history. Medicine scanning remains open to everyone.
+        </p>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="admin-pin-input" class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Admin PIN</label>
+          <input id="admin-pin-input" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter PIN" required class="w-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface px-3 py-2 font-mono text-mono-md focus:border-light-primary focus:ring-light-primary">
+          <p id="admin-pin-error" class="hidden font-body text-body-md text-light-error dark:text-dark-error"></p>
+        </div>
+
+        <div class="flex items-center justify-end gap-gutter-sm">
+          <button id="btn-cancel-admin" type="button" class="px-gutter-md py-2 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-light-primary">
+            Cancel
+          </button>
+          <button type="submit" class="px-gutter-lg py-2 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-primary-container">
+            Unlock
+          </button>
+        </div>
+      </form>
     </div>
 
     <!-- Live Camera Capture Modal -->

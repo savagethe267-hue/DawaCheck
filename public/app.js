@@ -1,11 +1,15 @@
 (function () {
+  const VISITOR_STORAGE_KEY = 'dawacheck_visitor_scans';
+
   const state = {
     currentResult: null,
     lastImageFile: null,
     lastImageDataUrl: null,
     cameraStream: null,
     facingMode: 'environment',
-    checks: []
+    adminChecks: [],
+    visitorScans: [],
+    adminPin: null
   };
 
   const els = {
@@ -17,6 +21,10 @@
     errorBanner: document.getElementById('error-banner'),
     errorBannerText: document.getElementById('error-banner-text'),
     dismissErrorBtn: document.getElementById('btn-dismiss-error'),
+    adminToggleBtn: document.getElementById('btn-admin-toggle'),
+    adminLockIcon: document.getElementById('admin-lock-icon'),
+    adminLockLabel: document.getElementById('admin-lock-label'),
+    adminHistoryBadge: document.getElementById('admin-history-badge'),
     themeToggleBtn: document.getElementById('btn-theme-toggle'),
     themeIcon: document.getElementById('theme-icon'),
     familyChecksCount: document.getElementById('family-checks-count'),
@@ -57,6 +65,10 @@
     resultDisclaimer: document.getElementById('result-disclaimer'),
     saveCabinetBtn: document.getElementById('btn-save-cabinet'),
 
+    visitorChecksSection: document.getElementById('visitor-checks-section'),
+    visitorChecksSubtitle: document.getElementById('visitor-checks-subtitle'),
+    visitorChecksGrid: document.getElementById('visitor-checks-grid'),
+
     recentChecksSubtitle: document.getElementById('recent-checks-subtitle'),
     recentChecksGrid: document.getElementById('recent-checks-grid'),
 
@@ -64,6 +76,13 @@
     step1Icon: document.getElementById('step-1-icon'),
     step2Icon: document.getElementById('step-2-icon'),
     step3Icon: document.getElementById('step-3-icon'),
+
+    adminModal: document.getElementById('admin-modal'),
+    adminPinForm: document.getElementById('admin-pin-form'),
+    adminPinInput: document.getElementById('admin-pin-input'),
+    adminPinError: document.getElementById('admin-pin-error'),
+    closeAdminBtn: document.getElementById('btn-close-admin'),
+    cancelAdminBtn: document.getElementById('btn-cancel-admin'),
 
     cameraModal: document.getElementById('camera-modal'),
     cameraVideo: document.getElementById('camera-video'),
@@ -94,6 +113,93 @@
       localStorage.setItem('dawacheck-theme', isDark ? 'dark' : 'light');
       els.themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
     });
+  }
+
+  function loadVisitorScans() {
+    try {
+      const raw = localStorage.getItem(VISITOR_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_err) {
+      return [];
+    }
+  }
+
+  function persistVisitorScans(list) {
+    const capped = list.slice(0, 12);
+    try {
+      localStorage.setItem(VISITOR_STORAGE_KEY, JSON.stringify(capped));
+    } catch (_err) {
+      // If quota exceeded due to inline data URLs, strip large base64 previews from older entries
+      const slim = capped.map((item, idx) => (
+        idx > 1 && typeof item.imageUrl === 'string' && item.imageUrl.startsWith('data:')
+          ? { ...item, imageUrl: '/assets/logo.png' }
+          : item
+      ));
+      try {
+        localStorage.setItem(VISITOR_STORAGE_KEY, JSON.stringify(slim));
+      } catch (_err2) {
+        // Ignore if storage is completely blocked
+      }
+    }
+    state.visitorScans = capped;
+  }
+
+  function saveVisitorScan(scan) {
+    if (!scan || !scan.medicineName) return;
+    const entry = {
+      ...scan,
+      id: scan.id || `local-${Date.now()}`,
+      scope: 'visitor'
+    };
+    const next = [entry, ...state.visitorScans.filter((item) => item.id !== entry.id)];
+    persistVisitorScans(next);
+    renderVisitorScans();
+  }
+
+  function deleteVisitorScan(id) {
+    const next = state.visitorScans.filter((item) => item.id !== id);
+    persistVisitorScans(next);
+    renderVisitorScans();
+  }
+
+  function isAdminUnlocked() {
+    return Boolean(state.adminPin);
+  }
+
+  function updateAdminUI() {
+    const unlocked = isAdminUnlocked();
+    if (unlocked) {
+      els.adminLockIcon.textContent = 'lock_open';
+      els.adminLockLabel.textContent = 'Admin Unlocked';
+      els.adminToggleBtn.className = 'inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-success/40 bg-success-container text-on-success-container transition-colors duration-state-change';
+      els.adminToggleBtn.title = 'Click to lock Admin mode';
+      els.adminHistoryBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm';
+      els.adminHistoryBadge.innerHTML = '<span class="material-symbols-outlined text-label-md" aria-hidden="true">verified_user</span><span>Admin Unlocked</span>';
+    } else {
+      els.adminLockIcon.textContent = 'lock';
+      els.adminLockLabel.textContent = 'Admin';
+      els.adminToggleBtn.className = 'inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change';
+      els.adminToggleBtn.title = 'Admin Lock / Unlock Delete Access';
+      els.adminHistoryBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm';
+      els.adminHistoryBadge.innerHTML = '<span class="material-symbols-outlined text-label-md" aria-hidden="true">shield_lock</span><span>Protected</span>';
+    }
+
+    renderAdminChecks(state.adminChecks);
+    updateSaveButtonState(state.currentResult);
+  }
+
+  function updateSaveButtonState(data) {
+    if (!data) return;
+    if (isAdminUnlocked()) {
+      const inAdmin = state.adminChecks.some((c) => c.id === data.id && data.savedToCabinet);
+      els.saveCabinetBtn.textContent = inAdmin ? 'Saved to Family Checks' : 'Save to Family Checks';
+      els.saveCabinetBtn.disabled = inAdmin;
+    } else {
+      const inLocal = state.visitorScans.some((c) => c.id === data.id);
+      els.saveCabinetBtn.textContent = inLocal ? 'Saved to My Scans' : 'Save to My Scans';
+      els.saveCabinetBtn.disabled = inLocal;
+    }
   }
 
   async function refreshHealth() {
@@ -229,91 +335,127 @@
     els.resultDoseWarning.textContent = data?.dosage?.warning || 'Allergy check';
 
     els.resultDisclaimer.textContent = data.disclaimer || 'AI Pharmacist guidance supports safe household use. Confirm prescription medicines with your doctor.';
-    els.saveCabinetBtn.textContent = data.savedToCabinet ? 'Saved to Cabinet' : 'Save to Cabinet';
-    els.saveCabinetBtn.disabled = Boolean(data.savedToCabinet);
+    updateSaveButtonState(data);
   }
 
-  function renderChecksList(checks) {
-    state.checks = checks || [];
-    els.familyChecksCount.textContent = String(state.checks.length);
-    els.recentChecksSubtitle.textContent = `Showing ${state.checks.length} verified strip${state.checks.length === 1 ? '' : 's'}`;
+  function createCheckCard(item, { allowDelete, onDelete }) {
+    const card = document.createElement('article');
+    card.className = 'h-full flex flex-col justify-between gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change cursor-pointer';
+    card.tabIndex = 0;
+
+    const isExpired = item?.expiry?.status === 'expired';
+    const isFakeOrSuspicious = item?.authenticity?.status === 'fake' || item?.authenticity?.status === 'suspicious';
+    let badgeText = 'Authentic';
+    let badgeTone = 'bg-success-container text-on-success-container';
+    if (isExpired) {
+      badgeText = 'Expired';
+      badgeTone = 'bg-light-error-container text-light-on-error-container dark:bg-dark-error-container dark:text-dark-on-error-container';
+    } else if (item?.authenticity?.status === 'fake') {
+      badgeText = 'Suspected Fake';
+      badgeTone = 'bg-light-error-container text-light-on-error-container dark:bg-dark-error-container dark:text-dark-on-error-container';
+    } else if (isFakeOrSuspicious || item?.authenticity?.status === 'uncertain') {
+      badgeText = item?.authenticity?.pillLabel || 'Needs Check';
+      badgeTone = 'bg-warning-container text-on-warning-container';
+    }
+
+    const expToneClass = isExpired
+      ? 'text-light-error dark:text-dark-error'
+      : 'text-light-on-surface-variant dark:text-dark-on-surface-variant';
+
+    const expLabel = item?.expiry?.formattedDate
+      ? `${item.expiry.formattedDate.replace('EXP: ', 'EXP ')} · ${isExpired ? 'Do Not Use' : 'Safe'}`
+      : 'EXP CHECKED';
+
+    const deleteButtonMarkup = allowDelete
+      ? `<button type="button" class="delete-check-btn w-7 h-7 rounded-full inline-flex items-center justify-center text-light-on-surface-variant hover:text-light-error hover:bg-light-error-container/40" title="Remove from history" aria-label="Remove check">
+           <span class="material-symbols-outlined text-body-lg" aria-hidden="true">delete</span>
+         </button>`
+      : '';
+
+    card.innerHTML = `
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate"></h3>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label text-label-md ${badgeTone}"></span>
+          ${deleteButtonMarkup}
+        </div>
+      </div>
+      <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant line-clamp-2"></p>
+      <span class="font-mono text-mono-sm tabular-nums ${expToneClass}"></span>
+    `;
+
+    card.querySelector('h3').textContent = item.medicineName;
+    card.querySelector('span.rounded-full').textContent = badgeText;
+    card.querySelector('p').textContent = `${item?.dosage?.instructions || item.purpose || ''}`;
+    card.querySelector('span.font-mono').textContent = expLabel;
+
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('.delete-check-btn')) return;
+      renderReport(item);
+      document.getElementById('report-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        renderReport(item);
+      }
+    });
+
+    if (allowDelete && onDelete) {
+      const delBtn = card.querySelector('.delete-check-btn');
+      if (delBtn) {
+        delBtn.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          await onDelete(item.id);
+        });
+      }
+    }
+
+    return card;
+  }
+
+  function renderVisitorScans() {
+    const scans = state.visitorScans || [];
+    els.visitorChecksGrid.innerHTML = '';
+    if (scans.length === 0) {
+      els.visitorChecksSection.classList.add('hidden');
+      return;
+    }
+
+    els.visitorChecksSection.classList.remove('hidden');
+    els.visitorChecksSubtitle.textContent = `${scans.length} local scan${scans.length === 1 ? '' : 's'} saved in browser`;
+    scans.forEach((item) => {
+      els.visitorChecksGrid.appendChild(
+        createCheckCard(item, {
+          allowDelete: true,
+          onDelete: (id) => deleteVisitorScan(id)
+        })
+      );
+    });
+  }
+
+  function renderAdminChecks(checks) {
+    state.adminChecks = checks || [];
+    els.familyChecksCount.textContent = String(state.adminChecks.length);
+    els.recentChecksSubtitle.textContent = `Showing ${state.adminChecks.length} verified strip${state.adminChecks.length === 1 ? '' : 's'}`;
     els.recentChecksGrid.innerHTML = '';
 
-    if (state.checks.length === 0) {
+    if (state.adminChecks.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'col-span-full rounded-lg border border-dashed border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant';
-      empty.textContent = 'No saved checks yet. Scan or upload a medicine strip to build your family medicine cabinet.';
+      empty.textContent = 'No saved family checks yet.';
       els.recentChecksGrid.appendChild(empty);
       return;
     }
 
-    state.checks.forEach((item) => {
-      const card = document.createElement('article');
-      card.className = 'h-full flex flex-col justify-between gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change cursor-pointer';
-      card.tabIndex = 0;
-
-      const isExpired = item?.expiry?.status === 'expired';
-      const isFakeOrSuspicious = item?.authenticity?.status === 'fake' || item?.authenticity?.status === 'suspicious';
-      let badgeText = item?.authenticity?.badgeLabel || 'Authentic';
-      let badgeTone = 'bg-success-container text-on-success-container';
-      if (isExpired) {
-        badgeText = 'Expired';
-        badgeTone = 'bg-light-error-container text-light-on-error-container dark:bg-dark-error-container dark:text-dark-on-error-container';
-      } else if (item?.authenticity?.status === 'fake') {
-        badgeText = 'Suspected Fake';
-        badgeTone = 'bg-light-error-container text-light-on-error-container dark:bg-dark-error-container dark:text-dark-on-error-container';
-      } else if (isFakeOrSuspicious || item?.authenticity?.status === 'uncertain') {
-        badgeText = item?.authenticity?.pillLabel || 'Needs Check';
-        badgeTone = 'bg-warning-container text-on-warning-container';
-      } else {
-        badgeText = 'Authentic';
-      }
-
-      const expToneClass = isExpired
-        ? 'text-light-error dark:text-dark-error'
-        : 'text-light-on-surface-variant dark:text-dark-on-surface-variant';
-
-      const expLabel = item?.expiry?.formattedDate
-        ? `${item.expiry.formattedDate.replace('EXP: ', 'EXP ')} · ${isExpired ? 'Do Not Use' : 'Safe'}`
-        : 'EXP CHECKED';
-
-      card.innerHTML = `
-        <div class="flex items-center justify-between gap-gutter-sm">
-          <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate"></h3>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label text-label-md ${badgeTone}"></span>
-            <button type="button" class="delete-check-btn w-7 h-7 rounded-full inline-flex items-center justify-center text-light-on-surface-variant hover:text-light-error hover:bg-light-error-container/40" title="Remove from history" aria-label="Remove check">
-              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">delete</span>
-            </button>
-          </div>
-        </div>
-        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant line-clamp-2"></p>
-        <span class="font-mono text-mono-sm tabular-nums ${expToneClass}"></span>
-      `;
-
-      card.querySelector('h3').textContent = item.medicineName;
-      card.querySelector('span.rounded-full').textContent = badgeText;
-      card.querySelector('p').textContent = `${item?.dosage?.instructions || item.purpose || ''}`;
-      card.querySelector('span.font-mono').textContent = expLabel;
-
-      card.addEventListener('click', (e) => {
-        if (e.target.closest('.delete-check-btn')) return;
-        renderReport(item);
-        document.getElementById('report-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      });
-      card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          renderReport(item);
-        }
-      });
-
-      card.querySelector('.delete-check-btn').addEventListener('click', async (e) => {
-        e.stopPropagation();
-        await deleteCheckById(item.id);
-      });
-
-      els.recentChecksGrid.appendChild(card);
+    const canDeleteAdmin = isAdminUnlocked();
+    state.adminChecks.forEach((item) => {
+      els.recentChecksGrid.appendChild(
+        createCheckCard(item, {
+          allowDelete: canDeleteAdmin,
+          onDelete: (id) => deleteAdminCheckById(id)
+        })
+      );
     });
   }
 
@@ -322,23 +464,87 @@
       const res = await fetch('/api/checks');
       const data = await res.json();
       const checks = data.checks || [];
-      renderChecksList(checks);
-      if (!state.currentResult && checks.length > 0) {
-        renderReport(checks[0]);
+      renderAdminChecks(checks);
+      if (!state.currentResult) {
+        if (state.visitorScans.length > 0) {
+          renderReport(state.visitorScans[0]);
+        } else if (checks.length > 0) {
+          renderReport(checks[0]);
+        }
       }
     } catch (_err) {
       showError('Could not load recent medicine checks from server.');
     }
   }
 
-  async function deleteCheckById(id) {
+  async function deleteAdminCheckById(id) {
+    if (!isAdminUnlocked()) {
+      openAdminModal();
+      return;
+    }
     try {
-      const res = await fetch(`/api/checks/${encodeURIComponent(id)}`, { method: 'DELETE' });
-      if (!res.ok) return;
-      const data = await res.json();
-      renderChecksList(data.checks || []);
+      const res = await fetch(`/api/checks/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { 'x-admin-pin': state.adminPin }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        state.adminPin = null;
+        updateAdminUI();
+        showError(data.error || 'Admin session expired or invalid PIN.');
+        return;
+      }
+      if (!res.ok) {
+        showError(data.error || 'Failed to delete check record.');
+        return;
+      }
+      renderAdminChecks(data.checks || []);
+      updateSaveButtonState(state.currentResult);
     } catch (_err) {
       showError('Failed to delete check record.');
+    }
+  }
+
+  function openAdminModal() {
+    els.adminPinError.classList.add('hidden');
+    els.adminPinError.textContent = '';
+    els.adminPinInput.value = '';
+    els.adminModal.classList.remove('hidden');
+    setTimeout(() => els.adminPinInput.focus(), 40);
+  }
+
+  function closeAdminModal() {
+    els.adminModal.classList.add('hidden');
+    els.adminPinInput.value = '';
+  }
+
+  async function handleAdminPinSubmit(e) {
+    e.preventDefault();
+    const pin = els.adminPinInput.value.trim();
+    if (!pin) return;
+
+    try {
+      const res = await fetch('/api/admin/verify', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-pin': pin
+        },
+        body: JSON.stringify({ pin })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        els.adminPinError.textContent = data.error || 'Incorrect Admin PIN.';
+        els.adminPinError.classList.remove('hidden');
+        els.adminPinInput.select();
+        return;
+      }
+      state.adminPin = pin;
+      closeAdminModal();
+      updateAdminUI();
+    } catch (_err) {
+      els.adminPinError.textContent = 'Unable to verify Admin PIN.';
+      els.adminPinError.classList.remove('hidden');
     }
   }
 
@@ -393,10 +599,10 @@
       }
       setScanSteps(4);
       await new Promise((r) => setTimeout(r, 220));
-      renderReport(data.result);
-      if (Array.isArray(data.checks)) {
-        renderChecksList(data.checks);
+      if (data.result?.scope === 'visitor') {
+        saveVisitorScan(data.result);
       }
+      renderReport(data.result);
       refreshHealth();
     } catch (err) {
       showError(err.message || 'Unable to verify strip image.');
@@ -512,7 +718,6 @@
     );
   }
 
-  // Live Camera Modal
   function stopCamera() {
     if (state.cameraStream) {
       state.cameraStream.getTracks().forEach((t) => t.stop());
@@ -540,7 +745,6 @@
       els.cameraVideo.srcObject = stream;
       els.cameraModal.classList.remove('hidden');
     } catch (_err) {
-      // Fallback to native file/camera input if webcam unavailable or permission blocked
       els.cameraFallbackInput.click();
     }
   }
@@ -566,10 +770,56 @@
     analyzeBase64Capture(dataUrl);
   }
 
+  async function saveCurrentResult() {
+    if (!state.currentResult) return;
+
+    if (!isAdminUnlocked()) {
+      saveVisitorScan({ ...state.currentResult, savedToCabinet: true });
+      updateSaveButtonState(state.currentResult);
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/checks', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-pin': state.adminPin
+        },
+        body: JSON.stringify(state.currentResult)
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 401) {
+        state.adminPin = null;
+        updateAdminUI();
+        showError(data.error || 'Admin authorization failed.');
+        return;
+      }
+      if (!res.ok) throw new Error(data.error || 'Failed to save to family checks.');
+      state.currentResult = data.check;
+      renderAdminChecks(data.checks || []);
+      updateSaveButtonState(state.currentResult);
+    } catch (err) {
+      showError(err.message);
+    }
+  }
+
   function bindEvents() {
     els.dismissErrorBtn.addEventListener('click', hideError);
     els.recheckEnvBtn.addEventListener('click', refreshHealth);
     els.apiStatusBtn.addEventListener('click', refreshHealth);
+
+    els.adminToggleBtn.addEventListener('click', () => {
+      if (isAdminUnlocked()) {
+        state.adminPin = null;
+        updateAdminUI();
+      } else {
+        openAdminModal();
+      }
+    });
+    els.closeAdminBtn.addEventListener('click', closeAdminModal);
+    els.cancelAdminBtn.addEventListener('click', closeAdminModal);
+    els.adminPinForm.addEventListener('submit', handleAdminPinSubmit);
 
     els.takePhotoBtn.addEventListener('click', openCameraModal);
     els.uploadPhotoBtn.addEventListener('click', () => els.fileInput.click());
@@ -594,7 +844,6 @@
       }
     });
 
-    // Drag & Drop support
     ['dragenter', 'dragover'].forEach((evtName) => {
       els.dropzone.addEventListener(evtName, (e) => {
         e.preventDefault();
@@ -616,7 +865,6 @@
       }
     });
 
-    // Clipboard Paste support
     document.addEventListener('paste', (e) => {
       const items = e.clipboardData?.items || [];
       for (const item of items) {
@@ -630,7 +878,6 @@
       }
     });
 
-    // Camera modal buttons
     els.closeCameraBtn.addEventListener('click', closeCameraModal);
     els.captureFrameBtn.addEventListener('click', captureCameraFrame);
     els.switchCameraBtn.addEventListener('click', () => {
@@ -642,7 +889,6 @@
       els.fileInput.click();
     });
 
-    // Sample triggers
     document.querySelectorAll('.sample-trigger').forEach((card) => {
       const run = () => {
         const key = card.getAttribute('data-sample');
@@ -657,29 +903,14 @@
       });
     });
 
-    // Save to Cabinet
-    els.saveCabinetBtn.addEventListener('click', async () => {
-      if (!state.currentResult) return;
-      try {
-        const res = await fetch('/api/checks', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(state.currentResult)
-        });
-        if (!res.ok) throw new Error('Failed to save to cabinet.');
-        const data = await res.json();
-        state.currentResult = data.check;
-        els.saveCabinetBtn.textContent = 'Saved to Cabinet';
-        els.saveCabinetBtn.disabled = true;
-        renderChecksList(data.checks || []);
-      } catch (err) {
-        showError(err.message);
-      }
-    });
+    els.saveCabinetBtn.addEventListener('click', saveCurrentResult);
   }
 
+  state.visitorScans = loadVisitorScans();
   initTheme();
   bindEvents();
+  renderVisitorScans();
+  updateAdminUI();
   refreshHealth();
   loadChecks();
 })();

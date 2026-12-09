@@ -38,4 +38,5 @@ Full-stack Node.js + Express web application for verifying medicine strips using
 3. In **Project Settings → Environment Variables**, add:
    - `GEMINI_API_KEY` (or `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`)
    - `AI_PROVIDER=auto`
+   - `ADMIN_PIN` (optional, defaults to `7857`)
 4. Deploy — Vercel serves `public/` statically and routes `/api/*` through `api/index.js`.

@@ -1,7 +1,9 @@
 require('dotenv').config();
 
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const dotenv = require('dotenv');
 const express = require('express');
 const multer = require('multer');
 const { SAMPLE_STRIPS } = require('./src/sampleData');
@@ -37,6 +39,42 @@ if (!IS_VERCEL) {
 }
 app.use(express.static(PUBLIC_DIR));
 
+function getAdminPin() {
+  const envPath = path.join(__dirname, '.env');
+  if (fs.existsSync(envPath)) {
+    dotenv.config({ path: envPath, override: true });
+  }
+  return String(process.env.ADMIN_PIN || '7857').trim();
+}
+
+function isValidAdminPin(candidate) {
+  if (typeof candidate !== 'string' || !candidate) return false;
+  const expected = getAdminPin();
+  const a = Buffer.from(candidate.trim(), 'utf8');
+  const b = Buffer.from(expected, 'utf8');
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
+
+function requireAdminPin(req, res, next) {
+  const pin = req.get('x-admin-pin');
+  if (!isValidAdminPin(pin)) {
+    return res.status(401).json({
+      error: 'Admin PIN required to modify saved history.',
+      code: 'ADMIN_UNAUTHORIZED'
+    });
+  }
+  next();
+}
+
+app.post('/api/admin/verify', (req, res) => {
+  const pin = req.get('x-admin-pin') || req.body?.pin || '';
+  if (!isValidAdminPin(String(pin))) {
+    return res.status(401).json({ error: 'Incorrect Admin PIN.' });
+  }
+  res.json({ ok: true });
+});
+
 app.get('/api/health', (_req, res) => {
   const vision = getVisionConfig();
   res.json({
@@ -58,19 +96,20 @@ app.get('/api/checks', (_req, res) => {
   res.json({ checks });
 });
 
-app.post('/api/checks', (req, res) => {
+app.post('/api/checks', requireAdminPin, (req, res) => {
   const payload = req.body;
   if (!payload || !payload.medicineName) {
     return res.status(400).json({ error: 'Valid medicine verification result is required.' });
   }
   const saved = saveCheck({
     ...payload,
+    scope: 'admin',
     savedToCabinet: true
   });
   res.status(201).json({ check: saved, checks: getChecks() });
 });
 
-app.delete('/api/checks/:id', (req, res) => {
+app.delete('/api/checks/:id', requireAdminPin, (req, res) => {
   const removed = deleteCheck(req.params.id);
   if (!removed) {
     return res.status(404).json({ error: 'Check record not found.' });
@@ -145,12 +184,11 @@ app.post('/api/analyze', (req, res, next) => {
     const imageUrl = persistUploadedImage(buffer, mimeType);
     const result = {
       ...analysis,
+      scope: 'visitor',
       imageUrl
     };
 
-    saveCheck(result);
-
-    res.json({ result, checks: getChecks() });
+    res.json({ result });
   } catch (err) {
     console.error('[DawaCheck /api/analyze error]', err);
     if (err.code === 'MISSING_API_KEY') {
