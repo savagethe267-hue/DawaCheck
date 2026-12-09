@@ -71,6 +71,7 @@ Examine the provided image carefully and return ONLY a valid JSON object (no mar
   "purpose": "Plain-spoken 1-2 sentence explanation of what this medicine treats and key non-uses (e.g. does not treat viral colds).",
   "authenticity": {
     "status": "authentic | suspicious | fake | uncertain",
+    "confidenceScore": 92,
     "badgeLabel": "2-3 word badge label, e.g. 'Authentic Strip', 'Check Packaging', 'Likely Counterfeit', 'Needs Closer Photo'",
     "pillLabel": "Short pill text, e.g. 'Verified Real', 'Caution', 'Suspected Fake', 'Unverified'",
     "summary": "Calm, specific 1-2 sentence explanation of the visual authenticity indicators observed on this strip.",
@@ -90,6 +91,7 @@ Examine the provided image carefully and return ONLY a valid JSON object (no mar
   "dosage": {
     "population": "e.g. 'Adults' or 'Adults & Children 12+'",
     "instructions": "Plain-spoken standard dosing guidance (e.g. 'Take 1 tablet every 12 hours after a meal.'). Never invent unsafe doses if medicine is unidentified.",
+    "scheduleTags": ["Morning", "Evening", "With Meal"],
     "maxDaily": "Uppercase short limit like 'MAX: 2 TABS / 24H' or 'CONSULT DOCTOR'",
     "warning": "Short 2-4 word safety note like 'Allergy check', 'Take with food', or 'Prescription only'"
   },
@@ -136,6 +138,12 @@ function normalizeResult(parsed, meta) {
   if (mfgDate && mfgDate !== 'UNREADABLE') batchParts.push(`MFG ${mfgDate}`);
   batchParts.push(`EXP ${expDate}`);
 
+  const defaultConfidence = authStatus === 'authentic' ? 92 : authStatus === 'suspicious' ? 54 : authStatus === 'fake' ? 18 : 42;
+  const rawConfidence = Number(parsed?.authenticity?.confidenceScore);
+  const confidenceScore = Number.isFinite(rawConfidence)
+    ? Math.max(0, Math.min(100, Math.round(rawConfidence)))
+    : defaultConfidence;
+
   return {
     id: `scan-${Date.now()}`,
     source: 'ai-vision',
@@ -152,6 +160,7 @@ function normalizeResult(parsed, meta) {
     purpose: parsed.purpose || 'Could not determine medicine purpose from this image.',
     authenticity: {
       status: authStatus,
+      confidenceScore,
       badgeLabel: parsed?.authenticity?.badgeLabel || (authStatus === 'authentic' ? 'Authentic Strip' : authStatus === 'fake' ? 'Suspected Fake' : 'Check Packaging'),
       pillLabel: parsed?.authenticity?.pillLabel || (authStatus === 'authentic' ? 'Verified Real' : authStatus === 'fake' ? 'Suspected Fake' : 'Needs Check'),
       summary: parsed?.authenticity?.summary || 'Visual inspection completed.',
@@ -167,6 +176,7 @@ function normalizeResult(parsed, meta) {
     dosage: {
       population: parsed?.dosage?.population || 'Adults',
       instructions: parsed?.dosage?.instructions || 'Follow the dosing instructions prescribed by your doctor or printed on the pack.',
+      scheduleTags: Array.isArray(parsed?.dosage?.scheduleTags) ? parsed.dosage.scheduleTags.slice(0, 4) : [],
       maxDaily: parsed?.dosage?.maxDaily || 'CHECK LABEL',
       warning: parsed?.dosage?.warning || 'Pharmacist check'
     },

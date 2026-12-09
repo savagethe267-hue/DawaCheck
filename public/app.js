@@ -1,6 +1,11 @@
 (function () {
   const VISITOR_STORAGE_KEY = 'dawacheck_visitor_scans';
 
+  const SAMPLE_PREVIEWS = {
+    augmentin: 'https://lh3.googleusercontent.com/aida/ALJJyrC9Rt-L2u0J5xm-7eVqzsgUQ_aO83XwrPLJhS413AiW3KdYU8XdE-YH4KF-OrnrsI8KE49kHZzGtt7Wy65UvLwve0JGqU-bCau1JRsQdyr7nSFLRM2p8uN6QspQrPZMD_0zYk-0nAk56YXkxgWJPRI7mQXP5i9mTRzIZpg_NY__k8qtrhJnfls-qQctpOGLAk0z4_tTb1Ud7BRS2HwkC-dMk4VXCK0rZQi4xFAQoKK1TAvBGeK4DHmAO317AcYE85w_Gig',
+    pand: 'https://lh3.googleusercontent.com/aida/ALJJyrCnrFKfLkiwsUv5_l5OWxg0GMEPSTRO3t23--59JvR7WMdsKlwefpfN4x_XOTVPkujlzImpJLXop_IM8W7C7gVU-QQEuPg1-vxHlJ-5WbHHYbLKW1kviylGFyKm9pEjHidg8fIYrOiyo875203H-PMPc6Upa0nwBLOO7P3M9i63ecPL8b6-R4vptDRmrsKtpAUpXPunEaP07LoQKCCfLdML1nK8K6BygxmB-vHaKuZm8xaTSnvybJAaVUhJC_bk'
+  };
+
   const state = {
     currentResult: null,
     lastImageFile: null,
@@ -35,12 +40,18 @@
     dropzoneEmptyIcon: document.getElementById('dropzone-empty-icon'),
     clearPreviewBtn: document.getElementById('btn-clear-preview'),
     reanalyzeBtn: document.getElementById('btn-reanalyze'),
+    scanOverlay: document.getElementById('scan-overlay'),
+    scanStatusText: document.getElementById('scan-status-text'),
+    step1Icon: document.getElementById('step-1-icon'),
+    step2Icon: document.getElementById('step-2-icon'),
+    step3Icon: document.getElementById('step-3-icon'),
 
     fileInput: document.getElementById('strip-file-input'),
     cameraFallbackInput: document.getElementById('strip-camera-fallback-input'),
     takePhotoBtn: document.getElementById('btn-take-photo'),
     uploadPhotoBtn: document.getElementById('btn-upload-photo'),
 
+    resultCardsGrid: document.getElementById('result-cards-grid'),
     resultImage: document.getElementById('result-image'),
     resultName: document.getElementById('result-name'),
     resultAuthBadge: document.getElementById('result-auth-badge'),
@@ -48,17 +59,24 @@
     resultAuthBadgeText: document.getElementById('result-auth-badge-text'),
     resultComposition: document.getElementById('result-composition'),
     resultBatch: document.getElementById('result-batch'),
+    resultConfidenceValue: document.getElementById('result-confidence-value'),
+    resultConfidenceBar: document.getElementById('result-confidence-bar'),
     resultCategory: document.getElementById('result-category'),
     resultPurpose: document.getElementById('result-purpose'),
+    resultAuthIconWrap: document.getElementById('result-auth-icon-wrap'),
     resultAuthIcon: document.getElementById('result-auth-icon'),
     resultAuthPill: document.getElementById('result-auth-pill'),
     resultAuthDetail: document.getElementById('result-auth-detail'),
     resultAuthIndicators: document.getElementById('result-auth-indicators'),
+    resultExpiryIconWrap: document.getElementById('result-expiry-icon-wrap'),
     resultExpiryIcon: document.getElementById('result-expiry-icon'),
     resultExpiryPill: document.getElementById('result-expiry-pill'),
     resultExpiryDate: document.getElementById('result-expiry-date'),
     resultExpiryNote: document.getElementById('result-expiry-note'),
+    resultExpiryShelfLabel: document.getElementById('result-expiry-shelf-label'),
+    resultExpiryBar: document.getElementById('result-expiry-bar'),
     resultDosePopulation: document.getElementById('result-dose-population'),
+    resultDoseTags: document.getElementById('result-dose-tags'),
     resultDoseDetail: document.getElementById('result-dose-detail'),
     resultDoseMax: document.getElementById('result-dose-max'),
     resultDoseWarning: document.getElementById('result-dose-warning'),
@@ -71,11 +89,6 @@
 
     recentChecksSubtitle: document.getElementById('recent-checks-subtitle'),
     recentChecksGrid: document.getElementById('recent-checks-grid'),
-
-    scanModal: document.getElementById('scan-modal'),
-    step1Icon: document.getElementById('step-1-icon'),
-    step2Icon: document.getElementById('step-2-icon'),
-    step3Icon: document.getElementById('step-3-icon'),
 
     adminModal: document.getElementById('admin-modal'),
     adminPinForm: document.getElementById('admin-pin-form'),
@@ -104,7 +117,8 @@
 
   function initTheme() {
     const saved = localStorage.getItem('dawacheck-theme');
-    if (saved === 'dark') {
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (saved === 'dark' || (!saved && prefersDark)) {
       document.documentElement.classList.add('dark');
       els.themeIcon.textContent = 'light_mode';
     }
@@ -130,7 +144,6 @@
     try {
       localStorage.setItem(VISITOR_STORAGE_KEY, JSON.stringify(capped));
     } catch (_err) {
-      // If quota exceeded due to inline data URLs, strip large base64 previews from older entries
       const slim = capped.map((item, idx) => (
         idx > 1 && typeof item.imageUrl === 'string' && item.imageUrl.startsWith('data:')
           ? { ...item, imageUrl: '/assets/logo.png' }
@@ -172,17 +185,17 @@
     if (unlocked) {
       els.adminLockIcon.textContent = 'lock_open';
       els.adminLockLabel.textContent = 'Admin Unlocked';
-      els.adminToggleBtn.className = 'inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-success/40 bg-success-container text-on-success-container transition-colors duration-state-change';
+      els.adminToggleBtn.className = 'inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-emerald-500/40 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 transition-colors';
       els.adminToggleBtn.title = 'Click to lock Admin mode';
-      els.adminHistoryBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm';
-      els.adminHistoryBadge.innerHTML = '<span class="material-symbols-outlined text-label-md" aria-hidden="true">verified_user</span><span>Admin Unlocked</span>';
+      els.adminHistoryBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 font-label text-[11px] font-bold';
+      els.adminHistoryBadge.innerHTML = '<span class="material-symbols-outlined text-xs" aria-hidden="true">verified_user</span><span>Admin Unlocked</span>';
     } else {
       els.adminLockIcon.textContent = 'lock';
       els.adminLockLabel.textContent = 'Admin';
-      els.adminToggleBtn.className = 'inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change';
+      els.adminToggleBtn.className = 'inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:border-teal-500 transition-colors';
       els.adminToggleBtn.title = 'Admin Lock / Unlock Delete Access';
-      els.adminHistoryBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm';
-      els.adminHistoryBadge.innerHTML = '<span class="material-symbols-outlined text-label-md" aria-hidden="true">shield_lock</span><span>Protected</span>';
+      els.adminHistoryBadge.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-label text-[11px] font-bold';
+      els.adminHistoryBadge.innerHTML = '<span class="material-symbols-outlined text-xs" aria-hidden="true">shield_lock</span><span>Protected</span>';
     }
 
     renderAdminChecks(state.adminChecks);
@@ -207,16 +220,16 @@
       const res = await fetch('/api/health');
       const data = await res.json();
       if (data.configured) {
-        els.apiStatusDot.className = 'w-2 h-2 rounded-full bg-success';
+        els.apiStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
         els.apiStatusText.textContent = `${data.provider.toUpperCase()} Vision Ready`;
         els.apiKeyBanner.classList.add('hidden');
       } else {
-        els.apiStatusDot.className = 'w-2 h-2 rounded-full bg-warning';
+        els.apiStatusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
         els.apiStatusText.textContent = 'Add Key in .env';
         els.apiKeyBanner.classList.remove('hidden');
       }
     } catch (_err) {
-      els.apiStatusDot.className = 'w-2 h-2 rounded-full bg-light-error';
+      els.apiStatusDot.className = 'w-2 h-2 rounded-full bg-rose-500';
       els.apiStatusText.textContent = 'Server Offline';
     }
   }
@@ -224,19 +237,25 @@
   function getToneClasses(tone) {
     if (tone === 'success') {
       return {
-        pill: 'bg-success-container text-on-success-container',
-        icon: 'text-success'
+        pill: 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800/70',
+        iconWrap: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300',
+        bar: 'bg-gradient-to-r from-teal-600 to-emerald-500',
+        text: 'text-emerald-700 dark:text-emerald-300'
       };
     }
     if (tone === 'warning') {
       return {
-        pill: 'bg-warning-container text-on-warning-container',
-        icon: 'text-warning'
+        pill: 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200 border border-amber-200 dark:border-amber-800/70',
+        iconWrap: 'bg-amber-500/12 text-amber-700 dark:text-amber-300',
+        bar: 'bg-gradient-to-r from-amber-500 to-orange-500',
+        text: 'text-amber-700 dark:text-amber-300'
       };
     }
     return {
-      pill: 'bg-light-error-container text-light-on-error-container dark:bg-dark-error-container dark:text-dark-on-error-container',
-      icon: 'text-light-error dark:text-dark-error'
+      pill: 'bg-rose-100 text-rose-900 dark:bg-rose-950/70 dark:text-rose-200 border border-rose-200 dark:border-rose-800/70',
+      iconWrap: 'bg-rose-500/12 text-rose-700 dark:text-rose-300',
+      bar: 'bg-gradient-to-r from-rose-600 to-red-500',
+      text: 'text-rose-700 dark:text-rose-300'
     };
   }
 
@@ -256,6 +275,112 @@
     return 'danger';
   }
 
+  function computeConfidence(data) {
+    const raw = Number(data?.authenticity?.confidenceScore);
+    const status = data?.authenticity?.status;
+    let score = Number.isFinite(raw)
+      ? Math.max(0, Math.min(100, Math.round(raw)))
+      : (status === 'authentic' ? 94 : status === 'suspicious' ? 54 : status === 'fake' ? 18 : 42);
+
+    const tone = status === 'authentic' ? 'success' : status === 'fake' ? 'danger' : 'warning';
+    const label = status === 'authentic'
+      ? `${score}% Visual Match`
+      : status === 'fake'
+        ? `${score}% Authenticity Match (High Risk)`
+        : `${score}% Confidence (Review Recommended)`;
+    return { score, tone, label };
+  }
+
+  function parseMonthYear(str) {
+    if (!str || typeof str !== 'string') return null;
+    const m = str.trim().toUpperCase().match(/^([A-Z]{3})\s+(\d{4})$/);
+    if (!m) return null;
+    const months = { JAN: 0, FEB: 1, MAR: 2, APR: 3, MAY: 4, JUN: 5, JUL: 6, AUG: 7, SEP: 8, OCT: 9, NOV: 10, DEC: 11 };
+    const idx = months[m[1]];
+    if (idx === undefined) return null;
+    return new Date(Number(m[2]), idx, 15).getTime();
+  }
+
+  function computeShelfLife(data) {
+    const status = data?.expiry?.status || 'unreadable';
+    const tf = data?.expiry?.timeframeText || '';
+    if (status === 'expired') {
+      return { pct: 6, label: tf || 'Expired', tone: 'danger' };
+    }
+    if (status === 'unreadable') {
+      return { pct: 38, label: tf || 'Stamp unclear', tone: 'warning' };
+    }
+
+    const mfgMs = parseMonthYear(data?.mfgDate);
+    const expMs = parseMonthYear(data?.expDate);
+    const nowMs = Date.now();
+    let pct;
+    if (mfgMs && expMs && expMs > mfgMs) {
+      pct = Math.round(((expMs - nowMs) / (expMs - mfgMs)) * 100);
+      pct = Math.max(12, Math.min(100, pct));
+    } else {
+      pct = status === 'expiring_soon' ? 22 : 76;
+    }
+
+    if (status === 'expiring_soon') {
+      return { pct: Math.min(pct, 28), label: tf || 'Expiring soon', tone: 'warning' };
+    }
+    return { pct, label: tf || 'Valid', tone: 'success' };
+  }
+
+  function inferScheduleTags(data) {
+    const explicit = data?.dosage?.scheduleTags;
+    if (Array.isArray(explicit) && explicit.length > 0) {
+      return explicit;
+    }
+    const text = `${data?.dosage?.instructions || ''} ${data?.dosage?.population || ''}`.toLowerCase();
+    const tags = [];
+    if (text.includes('do not take') || text.includes('expired')) {
+      return ['Do Not Take'];
+    }
+    if (text.includes('morning') || text.includes('breakfast') || text.includes('once daily') || text.includes('every 12 hours')) {
+      tags.push('Morning');
+    }
+    if (text.includes('evening') || text.includes('night') || text.includes('bedtime') || text.includes('every 12 hours')) {
+      tags.push('Evening');
+    }
+    if (text.includes('before breakfast') || text.includes('empty stomach')) {
+      tags.push('Before Breakfast');
+    } else if (text.includes('meal') || text.includes('food')) {
+      tags.push('With Meal');
+    }
+    if (tags.length === 0) {
+      tags.push('As Directed');
+    }
+    return tags.slice(0, 4);
+  }
+
+  function getTagSvg(tag) {
+    const t = tag.toLowerCase();
+    if (t.includes('morning')) {
+      return '<svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+    }
+    if (t.includes('evening') || t.includes('night') || t.includes('bed')) {
+      return '<svg class="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+    }
+    if (t.includes('meal') || t.includes('breakfast') || t.includes('food')) {
+      return '<svg class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>';
+    }
+    if (t.includes('do not')) {
+      return '<svg class="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>';
+    }
+    return '<svg class="w-3.5 h-3.5 text-sky-600 dark:text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>';
+  }
+
+  function triggerCardsReveal() {
+    const cards = els.resultCardsGrid.querySelectorAll('.report-card');
+    cards.forEach((card) => {
+      card.classList.remove('reveal-card');
+      void card.offsetWidth;
+      card.classList.add('reveal-card');
+    });
+  }
+
   function renderReport(data) {
     if (!data) return;
     state.currentResult = data;
@@ -270,7 +395,7 @@
     els.resultBatch.textContent = data.batchLine || '';
 
     const topTone = getToneClasses(authTone(data));
-    els.resultAuthBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-label text-label-md ${topTone.pill}`;
+    els.resultAuthBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-label text-xs font-bold ${topTone.pill}`;
     els.resultAuthBadgeIcon.textContent = data?.expiry?.status === 'expired'
       ? 'warning'
       : data?.authenticity?.status === 'authentic'
@@ -280,9 +405,19 @@
           : 'help';
     els.resultAuthBadgeText.textContent = data?.authenticity?.badgeLabel || 'Checked';
 
+    // Authenticity Confidence Meter
+    const conf = computeConfidence(data);
+    const confTone = getToneClasses(conf.tone);
+    els.resultConfidenceValue.textContent = conf.label;
+    els.resultConfidenceValue.className = `font-mono font-bold tabular-nums ${confTone.text}`;
+    els.resultConfidenceBar.className = `h-full rounded-full transition-all duration-500 ${confTone.bar}`;
+    els.resultConfidenceBar.style.width = `${conf.score}%`;
+
+    // 1. Purpose
     els.resultCategory.textContent = data.category || 'Medicine';
     els.resultPurpose.textContent = data.purpose || '';
 
+    // 2. Real or Fake
     const aTone = getToneClasses(
       data?.authenticity?.status === 'authentic'
         ? 'success'
@@ -290,13 +425,13 @@
           ? 'danger'
           : 'warning'
     );
-    els.resultAuthIcon.className = `material-symbols-outlined ${aTone.icon}`;
+    els.resultAuthIconWrap.className = `w-8 h-8 rounded-lg inline-flex items-center justify-center shrink-0 ${aTone.iconWrap}`;
     els.resultAuthIcon.textContent = data?.authenticity?.status === 'authentic'
       ? 'verified_user'
       : data?.authenticity?.status === 'fake'
         ? 'gpp_bad'
         : 'policy';
-    els.resultAuthPill.className = `font-label text-label-md px-2.5 py-0.5 rounded-full ${aTone.pill}`;
+    els.resultAuthPill.className = `font-label text-xs font-bold px-2.5 py-0.5 rounded-full ${aTone.pill}`;
     els.resultAuthPill.textContent = data?.authenticity?.pillLabel || 'Checked';
     els.resultAuthDetail.textContent = data?.authenticity?.summary || '';
 
@@ -313,15 +448,16 @@
       els.resultAuthIndicators.classList.add('hidden');
     }
 
+    // 3. Expiry Status + Shelf-Life Progress Bar
     const eStatus = data?.expiry?.status || 'unreadable';
     const eTone = getToneClasses(expiryTone(eStatus));
-    els.resultExpiryIcon.className = `material-symbols-outlined ${eTone.icon}`;
+    els.resultExpiryIconWrap.className = `w-8 h-8 rounded-lg inline-flex items-center justify-center shrink-0 ${eTone.iconWrap}`;
     els.resultExpiryIcon.textContent = eStatus === 'valid'
       ? 'event_available'
       : eStatus === 'expired'
         ? 'event_busy'
         : 'event_note';
-    els.resultExpiryPill.className = `font-label text-label-md px-2.5 py-0.5 rounded-full ${eTone.pill}`;
+    els.resultExpiryPill.className = `font-label text-xs font-bold px-2.5 py-0.5 rounded-full ${eTone.pill}`;
     els.resultExpiryPill.textContent = data?.expiry?.pillLabel || 'Check Stamp';
 
     const expDateStr = data?.expiry?.formattedDate || 'EXP: NOT VISIBLE';
@@ -329,59 +465,81 @@
     els.resultExpiryDate.textContent = `${expDateStr}${timeframe}`;
     els.resultExpiryNote.textContent = data?.expiry?.note || '';
 
+    const shelf = computeShelfLife(data);
+    const shelfTone = getToneClasses(shelf.tone);
+    els.resultExpiryShelfLabel.textContent = shelf.label;
+    els.resultExpiryShelfLabel.className = `font-mono tabular-nums ${shelfTone.text}`;
+    els.resultExpiryBar.className = `h-full rounded-full transition-all duration-500 ${shelfTone.bar}`;
+    els.resultExpiryBar.style.width = `${shelf.pct}%`;
+
+    // 4. Correct Dose + Time-of-Day Pills
     els.resultDosePopulation.textContent = data?.dosage?.population || 'Adults';
     els.resultDoseDetail.textContent = data?.dosage?.instructions || '';
     els.resultDoseMax.textContent = data?.dosage?.maxDaily || 'CHECK LABEL';
     els.resultDoseWarning.textContent = data?.dosage?.warning || 'Allergy check';
 
+    const doseTags = inferScheduleTags(data);
+    els.resultDoseTags.innerHTML = '';
+    doseTags.forEach((tag) => {
+      const pill = document.createElement('span');
+      const isWarningTag = tag.toLowerCase().includes('do not');
+      pill.className = isWarningTag
+        ? 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-800 font-label text-[11px] font-bold'
+        : 'inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-label text-[11px] font-bold shadow-2xs';
+      pill.innerHTML = `${getTagSvg(tag)}<span></span>`;
+      pill.querySelector('span').textContent = tag;
+      els.resultDoseTags.appendChild(pill);
+    });
+
     els.resultDisclaimer.textContent = data.disclaimer || 'AI Pharmacist guidance supports safe household use. Confirm prescription medicines with your doctor.';
     updateSaveButtonState(data);
+    triggerCardsReveal();
   }
 
   function createCheckCard(item, { allowDelete, onDelete }) {
     const card = document.createElement('article');
-    card.className = 'h-full flex flex-col justify-between gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change cursor-pointer';
+    card.className = 'h-full flex flex-col justify-between gap-2.5 p-4 rounded-xl bg-white/90 dark:bg-slate-900/75 border border-slate-200/90 dark:border-slate-700/80 shadow-xs hover:shadow-md hover:border-teal-500 dark:hover:border-teal-400 transition-all cursor-pointer';
     card.tabIndex = 0;
 
     const isExpired = item?.expiry?.status === 'expired';
     const isFakeOrSuspicious = item?.authenticity?.status === 'fake' || item?.authenticity?.status === 'suspicious';
     let badgeText = 'Authentic';
-    let badgeTone = 'bg-success-container text-on-success-container';
+    let badgeTone = 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-200';
     if (isExpired) {
       badgeText = 'Expired';
-      badgeTone = 'bg-light-error-container text-light-on-error-container dark:bg-dark-error-container dark:text-dark-on-error-container';
+      badgeTone = 'bg-rose-100 text-rose-900 dark:bg-rose-950/70 dark:text-rose-200';
     } else if (item?.authenticity?.status === 'fake') {
       badgeText = 'Suspected Fake';
-      badgeTone = 'bg-light-error-container text-light-on-error-container dark:bg-dark-error-container dark:text-dark-on-error-container';
+      badgeTone = 'bg-rose-100 text-rose-900 dark:bg-rose-950/70 dark:text-rose-200';
     } else if (isFakeOrSuspicious || item?.authenticity?.status === 'uncertain') {
       badgeText = item?.authenticity?.pillLabel || 'Needs Check';
-      badgeTone = 'bg-warning-container text-on-warning-container';
+      badgeTone = 'bg-amber-100 text-amber-900 dark:bg-amber-950/70 dark:text-amber-200';
     }
 
     const expToneClass = isExpired
-      ? 'text-light-error dark:text-dark-error'
-      : 'text-light-on-surface-variant dark:text-dark-on-surface-variant';
+      ? 'text-rose-600 dark:text-rose-400'
+      : 'text-slate-500 dark:text-slate-400';
 
     const expLabel = item?.expiry?.formattedDate
       ? `${item.expiry.formattedDate.replace('EXP: ', 'EXP ')} · ${isExpired ? 'Do Not Use' : 'Safe'}`
       : 'EXP CHECKED';
 
     const deleteButtonMarkup = allowDelete
-      ? `<button type="button" class="delete-check-btn w-7 h-7 rounded-full inline-flex items-center justify-center text-light-on-surface-variant hover:text-light-error hover:bg-light-error-container/40" title="Remove from history" aria-label="Remove check">
-           <span class="material-symbols-outlined text-body-lg" aria-hidden="true">delete</span>
+      ? `<button type="button" class="delete-check-btn w-7 h-7 rounded-full inline-flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-100 dark:hover:bg-rose-950/60 transition-colors" title="Remove from history" aria-label="Remove check">
+           <span class="material-symbols-outlined text-base" aria-hidden="true">delete</span>
          </button>`
       : '';
 
     card.innerHTML = `
-      <div class="flex items-center justify-between gap-gutter-sm">
-        <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate"></h3>
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-title text-sm font-bold text-slate-900 dark:text-white truncate"></h3>
         <div class="flex items-center gap-1.5 shrink-0">
-          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label text-label-md ${badgeTone}"></span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label text-[11px] font-bold ${badgeTone}"></span>
           ${deleteButtonMarkup}
         </div>
       </div>
-      <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant line-clamp-2"></p>
-      <span class="font-mono text-mono-sm tabular-nums ${expToneClass}"></span>
+      <p class="font-body text-xs sm:text-sm text-slate-600 dark:text-slate-300 line-clamp-2"></p>
+      <span class="font-mono text-xs tabular-nums ${expToneClass}"></span>
     `;
 
     card.querySelector('h3').textContent = item.medicineName;
@@ -442,7 +600,7 @@
 
     if (state.adminChecks.length === 0) {
       const empty = document.createElement('div');
-      empty.className = 'col-span-full rounded-lg border border-dashed border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg text-center font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant';
+      empty.className = 'col-span-full rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-6 text-center font-body text-sm text-slate-500 dark:text-slate-400';
       empty.textContent = 'No saved family checks yet.';
       els.recentChecksGrid.appendChild(empty);
       return;
@@ -552,70 +710,45 @@
     const icon = (el, stateName) => {
       if (stateName === 'done') {
         el.textContent = 'check_circle';
-        el.className = 'material-symbols-outlined text-success';
+        el.className = 'material-symbols-outlined text-sm text-emerald-400';
       } else if (stateName === 'active') {
         el.textContent = 'pending';
-        el.className = 'material-symbols-outlined text-light-primary dark:text-dark-primary animate-pulse';
+        el.className = 'material-symbols-outlined text-sm text-teal-300 animate-pulse';
       } else {
         el.textContent = 'radio_button_unchecked';
-        el.className = 'material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant';
+        el.className = 'material-symbols-outlined text-sm text-slate-400';
       }
     };
 
     if (stage === 1) {
+      els.scanStatusText.textContent = 'Reading medicine name & composition...';
       icon(els.step1Icon, 'active');
       icon(els.step2Icon, 'idle');
       icon(els.step3Icon, 'idle');
     } else if (stage === 2) {
+      els.scanStatusText.textContent = 'Reading batch & expiry...';
       icon(els.step1Icon, 'done');
       icon(els.step2Icon, 'active');
       icon(els.step3Icon, 'idle');
     } else if (stage === 3) {
+      els.scanStatusText.textContent = 'Verifying packaging authenticity & dose...';
       icon(els.step1Icon, 'done');
       icon(els.step2Icon, 'done');
       icon(els.step3Icon, 'active');
     } else {
+      els.scanStatusText.textContent = 'Verification complete';
       icon(els.step1Icon, 'done');
       icon(els.step2Icon, 'done');
       icon(els.step3Icon, 'done');
     }
   }
 
-  async function analyzeWithProgress(requestPromise) {
-    hideError();
-    setScanSteps(1);
-    els.scanModal.classList.remove('hidden');
-    const t1 = setTimeout(() => setScanSteps(2), 600);
-    const t2 = setTimeout(() => setScanSteps(3), 1300);
-
-    try {
-      const res = await requestPromise;
-      const data = await res.json();
-      if (!res.ok) {
-        if (data.code === 'MISSING_API_KEY') {
-          els.apiKeyBanner.classList.remove('hidden');
-        }
-        throw new Error(data.error || 'Analysis failed.');
-      }
-      setScanSteps(4);
-      await new Promise((r) => setTimeout(r, 220));
-      if (data.result?.scope === 'visitor') {
-        saveVisitorScan(data.result);
-      }
-      renderReport(data.result);
-      refreshHealth();
-    } catch (err) {
-      showError(err.message || 'Unable to verify strip image.');
-    } finally {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      els.scanModal.classList.add('hidden');
-    }
-  }
-
   function showDropzonePreview(dataUrl) {
     state.lastImageDataUrl = dataUrl;
     els.dropzonePreviewImg.src = dataUrl;
+    els.dropzonePreviewImg.onerror = () => {
+      els.dropzonePreviewImg.src = '/assets/logo.png';
+    };
     els.dropzonePreviewWrap.classList.remove('hidden');
     els.dropzoneEmptyIcon.classList.add('hidden');
     els.reanalyzeBtn.classList.remove('hidden');
@@ -630,6 +763,43 @@
     els.reanalyzeBtn.classList.add('hidden');
     els.fileInput.value = '';
     els.cameraFallbackInput.value = '';
+  }
+
+  async function analyzeWithProgress(requestPromise, previewFallbackUrl) {
+    hideError();
+    if (els.dropzonePreviewWrap.classList.contains('hidden')) {
+      showDropzonePreview(previewFallbackUrl || '/assets/logo.png');
+    }
+    setScanSteps(1);
+    els.scanOverlay.classList.remove('hidden');
+    els.clearPreviewBtn.classList.add('hidden');
+    const t1 = setTimeout(() => setScanSteps(2), 550);
+    const t2 = setTimeout(() => setScanSteps(3), 1200);
+
+    try {
+      const res = await requestPromise;
+      const data = await res.json();
+      if (!res.ok) {
+        if (data.code === 'MISSING_API_KEY') {
+          els.apiKeyBanner.classList.remove('hidden');
+        }
+        throw new Error(data.error || 'Analysis failed.');
+      }
+      setScanSteps(4);
+      await new Promise((r) => setTimeout(r, 260));
+      if (data.result?.scope === 'visitor') {
+        saveVisitorScan(data.result);
+      }
+      renderReport(data.result);
+      refreshHealth();
+    } catch (err) {
+      showError(err.message || 'Unable to verify strip image.');
+    } finally {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      els.scanOverlay.classList.add('hidden');
+      els.clearPreviewBtn.classList.remove('hidden');
+    }
   }
 
   function compressImageFile(file, maxDimension = 1600, quality = 0.88) {
@@ -693,7 +863,8 @@
       fetch('/api/analyze', {
         method: 'POST',
         body: formData
-      })
+      }),
+      prepared.dataUrl
     );
   }
 
@@ -704,17 +875,21 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ imageBase64: dataUrl, mimeType: 'image/jpeg' })
-      })
+      }),
+      dataUrl
     );
   }
 
   async function analyzeSample(sampleKey) {
+    const sampleImg = SAMPLE_PREVIEWS[sampleKey] || '/assets/logo.png';
+    showDropzonePreview(sampleImg);
     await analyzeWithProgress(
       fetch('/api/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ sampleKey })
-      })
+      }),
+      sampleImg
     );
   }
 
@@ -847,13 +1022,13 @@
     ['dragenter', 'dragover'].forEach((evtName) => {
       els.dropzone.addEventListener(evtName, (e) => {
         e.preventDefault();
-        els.dropzone.classList.add('border-light-primary', 'bg-light-surface-container-low');
+        els.dropzone.classList.add('drag-active', 'ring-2', 'ring-teal-500/50');
       });
     });
     ['dragleave', 'drop'].forEach((evtName) => {
       els.dropzone.addEventListener(evtName, (e) => {
         e.preventDefault();
-        els.dropzone.classList.remove('border-light-primary', 'bg-light-surface-container-low');
+        els.dropzone.classList.remove('drag-active', 'ring-2', 'ring-teal-500/50');
       });
     });
     els.dropzone.addEventListener('drop', (e) => {

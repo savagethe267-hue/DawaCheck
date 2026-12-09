@@ -14,6 +14,7 @@ const SAMPLE_STRIPS = {
     purpose: 'Treats bacterial infections of the ear, sinus, throat, chest, skin, and urinary tract. Does not treat viral colds or flu.',
     authenticity: {
       status: 'authentic',
+      confidenceScore: 96,
       badgeLabel: 'Authentic Strip',
       pillLabel: 'Verified Real',
       summary: 'Batch AX942B, GS1 barcode print spacing, and manufacturer foil stamp match official pharmacy registry records.',
@@ -33,6 +34,7 @@ const SAMPLE_STRIPS = {
     dosage: {
       population: 'Adults',
       instructions: 'Take 1 tablet every 12 hours at the start of a meal. Complete the full prescribed course.',
+      scheduleTags: ['Morning', 'Evening', 'With Meal'],
       maxDaily: 'MAX: 2 TABS / 24H',
       warning: 'Penicillin allergy check'
     },
@@ -55,6 +57,7 @@ const SAMPLE_STRIPS = {
     purpose: 'Relieves acid reflux (GERD), heartburn, indigestion, and nausea by reducing stomach acid.',
     authenticity: {
       status: 'authentic',
+      confidenceScore: 95,
       badgeLabel: 'Authentic Strip',
       pillLabel: 'Verified Real',
       summary: 'Batch PL408K hologram seal, ink font weight, and manufacturer QR code verified authentic.',
@@ -74,6 +77,7 @@ const SAMPLE_STRIPS = {
     dosage: {
       population: 'Adults',
       instructions: 'Take 1 capsule once daily on an empty stomach, 30 to 45 minutes before breakfast.',
+      scheduleTags: ['Morning', 'Before Breakfast'],
       maxDaily: 'MAX: 1 CAP / 24H',
       warning: 'Swallow whole; do not crush'
     },
@@ -96,6 +100,7 @@ const SAMPLE_STRIPS = {
     purpose: 'Reduces fever and relieves mild to moderate pain such as headache, body ache, or toothache.',
     authenticity: {
       status: 'authentic',
+      confidenceScore: 91,
       badgeLabel: 'Expired Strip',
       pillLabel: 'Verified Real',
       summary: 'Packaging matches Micro Labs format, however this strip has passed its stamped expiry date.',
@@ -114,6 +119,7 @@ const SAMPLE_STRIPS = {
     dosage: {
       population: 'Adults (Do Not Take)',
       instructions: 'Do not take expired tablets. Standard fresh Dolo 650 dose is 1 tablet every 6 to 8 hours if needed for fever.',
+      scheduleTags: ['Do Not Take'],
       maxDaily: 'MAX: 4 TABS / 24H',
       warning: 'Avoid extra paracetamol'
     },
