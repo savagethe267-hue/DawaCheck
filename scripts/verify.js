@@ -26,8 +26,24 @@ async function runTests(baseUrl = 'http://localhost:3000') {
   const checksRes = await fetch(`${baseUrl}/api/checks`);
   assert.strictEqual(checksRes.status, 200, 'GET /api/checks must return 200');
   const checksBody = await checksRes.json();
+  assert.strictEqual(checksBody.adminUnlocked, false, 'GET /api/checks without PIN must report locked');
   assert.ok(Array.isArray(checksBody.checks) && checksBody.checks.length >= 3, 'Initial seeded Admin checks must exist');
+  const summaryItem = checksBody.checks[0];
+  assert.strictEqual(summaryItem.locked, true, 'Visitor Recent Check item must be locked');
+  assert.ok(summaryItem.medicineName && summaryItem.category && summaryItem.verificationStatus, 'Summary fields must be present');
+  assert.strictEqual(summaryItem.dosage, undefined, 'Visitor Recent Check must not expose dosage');
+  assert.strictEqual(summaryItem.purpose, undefined, 'Visitor Recent Check must not expose purpose');
+  assert.strictEqual(summaryItem.imageUrl, undefined, 'Visitor Recent Check must not expose imageUrl');
   const initialCount = checksBody.checks.length;
+
+  const adminChecksRes = await fetch(`${baseUrl}/api/checks`, {
+    headers: { 'x-admin-pin': adminPin }
+  });
+  assert.strictEqual(adminChecksRes.status, 200, 'GET /api/checks with Admin PIN must return 200');
+  const adminChecksBody = await adminChecksRes.json();
+  assert.strictEqual(adminChecksBody.adminUnlocked, true, 'Admin GET /api/checks must report unlocked');
+  assert.strictEqual(adminChecksBody.checks[0].locked, false, 'Admin Recent Check item must be unlocked');
+  assert.ok(adminChecksBody.checks[0].dosage && adminChecksBody.checks[0].purpose, 'Admin Recent Check must include full dosage and purpose');
 
   // Open medicine scanning without any PIN
   const sampleRes = await fetch(`${baseUrl}/api/analyze`, {

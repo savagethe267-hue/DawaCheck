@@ -91,9 +91,50 @@ app.get('/api/samples', (_req, res) => {
   res.json({ samples: SAMPLE_STRIPS });
 });
 
-app.get('/api/checks', (_req, res) => {
+function summarizeCheck(item) {
+  const isExpired = item?.expiry?.status === 'expired';
+  const authStatus = item?.authenticity?.status;
+  let verificationStatus = 'Authentic';
+  let verificationTone = 'success';
+
+  if (isExpired) {
+    verificationStatus = 'Expired';
+    verificationTone = 'danger';
+  } else if (authStatus === 'fake') {
+    verificationStatus = 'Suspected Fake';
+    verificationTone = 'danger';
+  } else if (authStatus === 'suspicious' || authStatus === 'uncertain') {
+    verificationStatus = item?.authenticity?.pillLabel || 'Needs Check';
+    verificationTone = 'warning';
+  } else if (item?.expiry?.status === 'expiring_soon') {
+    verificationStatus = 'Expiring Soon';
+    verificationTone = 'warning';
+  }
+
+  return {
+    id: item.id,
+    medicineName: item.medicineName,
+    category: item.category || 'Medicine',
+    verificationStatus,
+    verificationTone,
+    checkedAt: item.checkedAt || null,
+    locked: true
+  };
+}
+
+app.get('/api/checks', (req, res) => {
   const checks = getChecks();
-  res.json({ checks });
+  const unlocked = isValidAdminPin(req.get('x-admin-pin'));
+  if (unlocked) {
+    return res.json({
+      adminUnlocked: true,
+      checks: checks.map((item) => ({ ...item, locked: false }))
+    });
+  }
+  res.json({
+    adminUnlocked: false,
+    checks: checks.map(summarizeCheck)
+  });
 });
 
 app.post('/api/checks', requireAdminPin, (req, res) => {
