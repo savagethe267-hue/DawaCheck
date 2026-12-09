@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DawaCheck — AI Pharmacist Strip Scanner</title>
+  <link rel="icon" type="image/png" href="/assets/logo.png">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'success': '#136F4A',
+            'on-success': '#FFFFFF',
+            'success-container': '#D8F5E5',
+            'on-success-container': '#09422A',
+            'warning': '#8C4A00',
+            'on-warning': '#FFFFFF',
+            'warning-container': '#FFE8CC',
+            'on-warning-container': '#542B00',
+            'light-primary': '#004369',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#005B8D',
+            'light-on-primary-container': '#A1D1FF',
+            'light-secondary': '#5D5B7D',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#DAD6FE',
+            'light-on-secondary-container': '#5E5B7E',
+            'light-tertiary': '#633300',
+            'light-on-tertiary': '#FFFFFF',
+            'light-tertiary-container': '#844703',
+            'light-on-tertiary-container': '#FFBF8D',
+            'light-error': '#BA1A1A',
+            'light-on-error': '#FFFFFF',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#93000A',
+            'light-background': '#FAF8FF',
+            'light-on-background': '#191B23',
+            'light-surface': '#FAF8FF',
+            'light-surface-dim': '#D8D9E5',
+            'light-surface-bright': '#FAF8FF',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F2F3FE',
+            'light-surface-container': '#ECEDF9',
+            'light-surface-container-high': '#E7E7F3',
+            'light-surface-container-highest': '#E1E2ED',
+            'light-on-surface': '#191B23',
+            'light-surface-variant': '#DDE3EC',
+            'light-on-surface-variant': '#41474F',
+            'light-outline': '#717880',
+            'light-outline-variant': '#C0C7D0',
+            'light-inverse-surface': '#2E3039',
+            'light-inverse-on-surface': '#EFF0FC',
+            'light-inverse-primary': '#95CCFF',
+            'dark-primary': '#95CCFF',
+            'dark-on-primary': '#003352',
+            'dark-primary-container': '#005B8D',
+            'dark-on-primary-container': '#A1D1FF',
+            'dark-secondary': '#C6C2EA',
+            'dark-on-secondary': '#2F2D4C',
+            'dark-secondary-container': '#4A4869',
+            'dark-on-secondary-container': '#BCB8DF',
+            'dark-tertiary': '#FFB77C',
+            'dark-on-tertiary': '#4D2600',
+            'dark-tertiary-container': '#844703',
+            'dark-on-tertiary-container': '#FFBF8D',
+            'dark-error': '#FFB4AB',
+            'dark-on-error': '#690005',
+            'dark-error-container': '#93000A',
+            'dark-on-error-container': '#FFDAD6',
+            'dark-background': '#11131B',
+            'dark-on-background': '#E1E2ED',
+            'dark-surface': '#11131B',
+            'dark-surface-dim': '#11131B',
+            'dark-surface-bright': '#363942',
+            'dark-surface-container-lowest': '#0B0E16',
+            'dark-surface-container-low': '#191B23',
+            'dark-surface-container': '#1D1F28',
+            'dark-surface-container-high': '#272A32',
+            'dark-surface-container-highest': '#32343D',
+            'dark-on-surface': '#E1E2ED',
+            'dark-surface-variant': '#41474F',
+            'dark-on-surface-variant': '#C0C7D0',
+            'dark-outline': '#8B919A',
+            'dark-outline-variant': '#41474F',
+            'dark-inverse-surface': '#E1E2ED',
+            'dark-inverse-on-surface': '#2E3039',
+            'dark-inverse-primary': '#156395'
+          },
+          borderRadius: {
+            'sm': '4px',
+            'DEFAULT': '8px',
+            'md': '8px',
+            'lg': '12px',
+            'xl': '16px',
+            'full': '9999px'
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '48px',
+            'page-margin': '24px'
+          },
+          fontFamily: {
+            'display': ['"Nunito"', 'sans-serif'],
+            'headline': ['"Nunito"', 'sans-serif'],
+            'title': ['"Lato"', 'sans-serif'],
+            'body': ['"Lato"', 'sans-serif'],
+            'label': ['"Lato"', 'sans-serif'],
+            'mono': ['"Source Code Pro"', 'monospace']
+          },
+          fontSize: {
+            'display-md': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'display-md-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '700' }],
+            'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+            'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+            'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+            'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.1px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.15px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '700' }],
+            'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '700' }],
+            'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }]
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+            'surface-enter': '240ms',
+            'surface-exit': '160ms'
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+            'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+            'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)'
+          }
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Nunito:wght@600;700&family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+    .surface-enter {
+      animation: surfaceEnter 240ms cubic-bezier(0.2, 0, 0, 1);
+    }
+    @keyframes surfaceEnter {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-state-change">
+  <div class="min-h-screen flex flex-col">
+    <!-- Top App Shell -->
+    <header class="sticky top-0 z-20 bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest border-b border-light-outline-variant dark:border-dark-outline-variant">
+      <div class="max-w-6xl mx-auto px-gutter-md sm:px-gutter-lg h-16 flex items-center justify-between gap-gutter-md">
+        <a href="#scanner" class="flex items-center gap-gutter-sm">
+          <img src="/assets/logo.png" alt="DawaCheck logo" class="w-9 h-9 rounded-md object-cover border border-light-outline-variant dark:border-dark-outline-variant">
+          <div class="flex flex-col">
+            <span class="font-headline text-title-lg text-light-primary dark:text-dark-primary leading-none">DawaCheck</span>
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">AI Pharmacist</span>
+          </div>
+        </a>
+
+        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-gutter-lg">
+          <a href="#scanner" class="font-label text-label-lg text-light-primary dark:text-dark-primary border-b-2 border-light-primary dark:border-dark-primary py-5">Scan Strip</a>
+          <a href="#recent-checks" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface py-5 transition-colors duration-state-change">Recent Checks</a>
+          <a href="#safety-guide" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface py-5 transition-colors duration-state-change">Safety Guide</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <!-- AI Vision Status Pill -->
+          <button id="btn-api-status" type="button" title="Check AI Vision API connection" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+            <span id="api-status-dot" class="w-2 h-2 rounded-full bg-light-outline"></span>
+            <span id="api-status-text">Checking AI...</span>
+          </button>
+
+          <div class="flex items-center gap-gutter-xs">
+            <span class="hidden sm:inline font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Family Checks</span>
+            <span id="family-checks-count" role="status" class="inline-flex items-center justify-center min-w-6 h-6 px-2 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-md tabular-nums">3</span>
+          </div>
+
+          <button id="btn-theme-toggle" type="button" aria-label="Toggle dark mode" class="w-9 h-9 rounded-full inline-flex items-center justify-center border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+            <span id="theme-icon" class="material-symbols-outlined text-title-lg" aria-hidden="true">dark_mode</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <main id="scanner" class="flex-1 max-w-6xl w-full mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg sm:py-gutter-xl flex flex-col gap-section">
+      <!-- Missing API Key Alert (hidden when configured) -->
+      <div id="api-key-banner" class="hidden rounded-lg bg-warning-container text-on-warning-container border border-warning/25 px-gutter-md py-gutter-sm flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+        <div class="flex items-start sm:items-center gap-gutter-sm">
+          <span class="material-symbols-outlined shrink-0 mt-0.5 sm:mt-0" aria-hidden="true">key</span>
+          <p class="font-body text-body-md">
+            <strong>AI Vision key not set in <code>.env</code>.</strong> Add <code>GEMINI_API_KEY</code>, <code>OPENAI_API_KEY</code>, or <code>ANTHROPIC_API_KEY</code> in the project <code>.env</code> file to analyze real camera/uploaded medicine strips. Sample strips work immediately.
+          </p>
+        </div>
+        <button id="btn-recheck-env" type="button" class="shrink-0 px-3 py-1.5 rounded-full bg-on-warning-container text-warning-container font-label text-label-md hover:opacity-90 transition-opacity duration-state-change">
+          Recheck .env
+        </button>
+      </div>
+
+      <!-- Error Alert -->
+      <div id="error-banner" class="hidden rounded-lg bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md" role="alert">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="material-symbols-outlined shrink-0" aria-hidden="true">error</span>
+          <p id="error-banner-text" class="font-body text-body-md"></p>
+        </div>
+        <button id="btn-dismiss-error" type="button" aria-label="Dismiss error" class="p-1 rounded-full hover:bg-black/10">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <!-- Left Column: Scan & Upload -->
+        <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm">
+            <h1 class="font-display text-display-md-mobile sm:text-display-md text-light-on-surface dark:text-dark-on-surface text-balance">
+              Check any medicine strip in seconds
+            </h1>
+            <p class="font-body text-body-md sm:text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty max-w-prose">
+              Take or upload a clear photo of the back of your blister pack to verify what it treats, whether it is authentic, its expiry date, and the safe dose.
+            </p>
+          </div>
+
+          <!-- Upload / Camera Dropzone -->
+          <div id="dropzone" tabindex="0" class="rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-2 border-dashed border-light-outline dark:border-dark-outline hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change p-gutter-lg flex flex-col items-center text-center gap-gutter-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <div id="dropzone-preview-wrap" class="hidden w-full">
+              <div class="relative rounded-md overflow-hidden border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container">
+                <img id="dropzone-preview-img" src="" alt="Selected medicine strip preview" class="w-full h-44 object-contain">
+                <button id="btn-clear-preview" type="button" title="Clear photo" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-light-inverse-surface/80 text-light-inverse-on-surface inline-flex items-center justify-center hover:bg-light-inverse-surface">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="dropzone-empty-icon" class="w-14 h-14 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container flex items-center justify-center text-light-primary dark:text-dark-primary">
+              <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">document_scanner</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface text-balance">Upload or photograph medicine strip</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                Drag &amp; drop, paste (Ctrl+V), or capture a clear photo showing medicine name, batch code, and expiry stamp.
+              </p>
+            </div>
+
+            <input id="strip-file-input" type="file" accept="image/*" class="hidden">
+            <input id="strip-camera-fallback-input" type="file" accept="image/*" capture="environment" class="hidden">
+
+            <div class="flex flex-wrap items-center justify-center gap-gutter-sm w-full pt-gutter-xs">
+              <button id="btn-take-photo" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">photo_camera</span>
+                <span>Take Strip Photo</span>
+              </button>
+
+              <button id="btn-upload-photo" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded-full bg-light-surface-container-lowest dark:bg-dark-surface-container text-light-primary dark:text-dark-primary border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">upload_file</span>
+                <span>Upload Image</span>
+              </button>
+            </div>
+
+            <button id="btn-reanalyze" type="button" class="hidden inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-md hover:opacity-90 transition-opacity duration-state-change">
+              <span class="material-symbols-outlined text-body-lg" aria-hidden="true">refresh</span>
+              <span>Re-analyze Selected Photo</span>
+            </button>
+          </div>
+
+          <!-- Sample Strip Quick-Try -->
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Or test with a sample family medicine strip:</span>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+              <div role="button" tabindex="0" data-sample="augmentin" class="sample-trigger flex flex-col gap-gutter-xs p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant cursor-pointer transition-colors duration-state-change ease-state-change hover:border-light-primary dark:hover:border-dark-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+                <header class="flex items-center justify-between gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Augmentin 625 Duo</h3>
+                  <span class="material-symbols-outlined text-light-primary dark:text-dark-primary" aria-hidden="true">qr_code_scanner</span>
+                </header>
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Antibiotic · Authentic</p>
+              </div>
+
+              <div role="button" tabindex="0" data-sample="pand" class="sample-trigger flex flex-col gap-gutter-xs p-gutter-md rounded-lg bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant cursor-pointer transition-colors duration-state-change ease-state-change hover:border-light-primary dark:hover:border-dark-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+                <header class="flex items-center justify-between gap-gutter-sm">
+                  <h3 class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">Pan-D Capsule</h3>
+                  <span class="material-symbols-outlined text-light-primary dark:text-dark-primary" aria-hidden="true">qr_code_scanner</span>
+                </header>
+                <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Antacid · Authentic</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: 4-Pillar AI Pharmacist Verification Report -->
+        <div id="report-panel" class="lg:col-span-7 rounded-xl bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-lg surface-enter">
+          <!-- Scanned Medicine Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant">
+            <div class="flex items-center gap-gutter-md">
+              <img id="result-image" src="/assets/logo.png" alt="Scanned medicine strip preview" class="w-24 h-20 rounded-md object-cover border border-light-outline-variant dark:border-dark-outline-variant shrink-0 bg-light-surface-container-low dark:bg-dark-surface-container">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <h2 id="result-name" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Augmentin 625 Duo</h2>
+                  <span id="result-auth-badge" role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-md">
+                    <span id="result-auth-badge-icon" class="material-symbols-outlined text-body-md" aria-hidden="true">verified</span>
+                    <span id="result-auth-badge-text">Authentic Strip</span>
+                  </span>
+                </div>
+                <p id="result-composition" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Amoxicillin 500 mg + Clavulanic Acid 125 mg · GlaxoSmithKline</p>
+                <span id="result-batch" class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface tabular-nums">BATCH AX942B · MFG NOV 2025 · EXP OCT 2027</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4 Core Pharmacist Checks Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
+            <!-- 1. What the medicine is for -->
+            <article class="h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-light-primary dark:text-dark-primary" aria-hidden="true">medical_information</span>
+                  <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">What it is for</h3>
+                </div>
+                <span id="result-category" class="font-label text-label-md text-light-primary dark:text-dark-primary">Antibiotic</span>
+              </header>
+              <div>
+                <p id="result-purpose" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                  Treats bacterial infections of the ear, sinus, throat, chest, skin, and urinary tract. Does not treat viral colds or flu.
+                </p>
+              </div>
+            </article>
+
+            <!-- 2. Real or Fake -->
+            <article class="h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span id="result-auth-icon" class="material-symbols-outlined text-success" aria-hidden="true">verified_user</span>
+                  <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Real or fake</h3>
+                </div>
+                <span id="result-auth-pill" class="font-label text-label-md text-on-success-container bg-success-container px-2.5 py-0.5 rounded-full">Verified Real</span>
+              </header>
+              <div class="flex flex-col gap-gutter-xs">
+                <p id="result-auth-detail" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                  Batch AX942B, GS1 barcode print spacing, and manufacturer foil stamp match official pharmacy registry records.
+                </p>
+                <ul id="result-auth-indicators" class="flex flex-col gap-1 pt-1 text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant list-disc pl-4"></ul>
+              </div>
+            </article>
+
+            <!-- 3. Expired or Not -->
+            <article class="h-full flex flex-col gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span id="result-expiry-icon" class="material-symbols-outlined text-success" aria-hidden="true">event_available</span>
+                  <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Expiry status</h3>
+                </div>
+                <span id="result-expiry-pill" class="font-label text-label-md text-on-success-container bg-success-container px-2.5 py-0.5 rounded-full">Not Expired</span>
+              </header>
+              <div class="flex flex-col gap-gutter-xs">
+                <p id="result-expiry-date" class="font-mono text-mono-md text-light-on-surface dark:text-dark-on-surface tabular-nums">EXP: OCT 2027 (10 months left)</p>
+                <p id="result-expiry-note" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant text-pretty">
+                  Safe to use if blister foil is intact and stored below 25°C away from moisture.
+                </p>
+              </div>
+            </article>
+
+            <!-- 4. Correct Dose -->
+            <article class="h-full flex flex-col justify-between gap-gutter-sm p-gutter-md rounded-lg bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-light-primary dark:text-dark-primary" aria-hidden="true">prescriptions</span>
+                  <h3 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface">Correct dose</h3>
+                </div>
+                <span id="result-dose-population" class="font-label text-label-md text-light-primary dark:text-dark-primary">Adults</span>
+              </header>
+              <div>
+                <p id="result-dose-detail" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface text-pretty">
+                  Take 1 tablet every 12 hours at the start of a meal. Complete the full prescribed course.
+                </p>
+              </div>
+              <footer class="pt-gutter-sm border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+                <span id="result-dose-max" class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums">MAX: 2 TABS / 24H</span>
+                <span id="result-dose-warning" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Allergy check</span>
+              </footer>
+            </article>
+          </div>
+
+          <!-- Pharmacist Disclaimer Bar -->
+          <div class="rounded-md bg-light-secondary-container dark:bg-dark-secondary-container px-gutter-md py-gutter-sm flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div class="flex items-start sm:items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-light-on-secondary-container dark:text-dark-on-secondary-container shrink-0" aria-hidden="true">info</span>
+              <p id="result-disclaimer" class="font-body text-body-md text-light-on-secondary-container dark:text-dark-on-secondary-container">
+                AI Pharmacist guidance supports safe household use. Confirm prescription antibiotics with your doctor.
+              </p>
+            </div>
+            <button type="button" id="btn-save-cabinet" class="shrink-0 self-start sm:self-center font-label text-label-lg text-light-primary dark:text-dark-primary hover:underline">
+              Save to Cabinet
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent Family Checks Section -->
+      <section id="recent-checks" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <h2 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Recent family medicine checks</h2>
+          <span id="recent-checks-subtitle" class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Showing 3 verified strips</span>
+        </div>
+
+        <div id="recent-checks-grid" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
+          <!-- Populated dynamically from /api/checks -->
+        </div>
+      </section>
+
+      <!-- Safety Guide Footer Note -->
+      <footer id="safety-guide" class="pt-gutter-lg border-t border-light-outline-variant dark:border-dark-outline-variant flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <p class="font-body text-body-md">DawaCheck verifies packaging batch codes, expiry stamps, visual authenticity indicators, and standard dosing guidelines.</p>
+        <span class="font-label text-label-md">Always keep medicines out of reach of children</span>
+      </footer>
+    </main>
+
+    <!-- Multi-step AI Scan Modal -->
+    <div id="scan-modal" class="hidden fixed inset-0 z-50 bg-light-on-surface/50 backdrop-blur-[1px] flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="scan-modal-title">
+      <div class="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-xl border border-light-outline-variant dark:border-dark-outline-variant max-w-md w-full p-gutter-lg flex flex-col gap-gutter-md surface-enter">
+        <div class="flex items-center justify-between">
+          <h2 id="scan-modal-title" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Analyzing medicine strip</h2>
+          <span class="material-symbols-outlined text-light-primary dark:text-dark-primary" aria-hidden="true">biotech</span>
+        </div>
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span id="step-1-icon" class="material-symbols-outlined text-light-primary dark:text-dark-primary" aria-hidden="true">pending</span>
+            <span id="step-1-label" class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">Reading medicine name and composition</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span id="step-2-icon" class="material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">radio_button_unchecked</span>
+            <span id="step-2-label" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Checking batch authenticity &amp; visual indicators</span>
+          </div>
+          <div class="flex items-center gap-gutter-sm">
+            <span id="step-3-icon" class="material-symbols-outlined text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">radio_button_unchecked</span>
+            <span id="step-3-label" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Verifying expiry date &amp; safe dose</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Camera Capture Modal -->
+    <div id="camera-modal" class="hidden fixed inset-0 z-50 bg-light-on-surface/70 backdrop-blur-xs flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="camera-modal-title">
+      <div class="bg-light-surface-container-lowest dark:bg-dark-surface-container-low rounded-xl border border-light-outline-variant dark:border-dark-outline-variant max-w-lg w-full p-gutter-lg flex flex-col gap-gutter-md surface-enter">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-light-primary dark:text-dark-primary" aria-hidden="true">photo_camera</span>
+            <h2 id="camera-modal-title" class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface">Capture medicine strip</h2>
+          </div>
+          <button id="btn-close-camera" type="button" aria-label="Close camera" class="w-8 h-8 rounded-full inline-flex items-center justify-center hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          Hold the back of the blister pack steady inside the frame so the batch code and expiry stamp are crisp.
+        </p>
+
+        <div class="relative rounded-lg overflow-hidden bg-black aspect-[4/3] flex items-center justify-center border border-light-outline-variant dark:border-dark-outline-variant">
+          <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+          <canvas id="camera-canvas" class="hidden"></canvas>
+          <!-- Alignment Overlay Frame -->
+          <div class="pointer-events-none absolute inset-6 border-2 border-dashed border-white/80 rounded-lg"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+          <button id="btn-switch-camera" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2.5 rounded-full bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md hover:border-light-primary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">cameraswitch</span>
+            <span>Flip Camera</span>
+          </button>
+
+          <div class="flex items-center gap-gutter-sm">
+            <button id="btn-camera-use-file" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-2.5 rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-light-primary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
+              <span>Choose File</span>
+            </button>
+            <button id="btn-capture-frame" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-2.5 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-primary-container">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">camera</span>
+              <span>Capture &amp; Verify</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

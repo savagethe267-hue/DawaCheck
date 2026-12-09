@@ -1,0 +1,180 @@
+require('dotenv').config();
+
+const fs = require('fs');
+const path = require('path');
+const express = require('express');
+const multer = require('multer');
+const { SAMPLE_STRIPS } = require('./src/sampleData');
+const { getChecks, saveCheck, deleteCheck } = require('./src/storage');
+const { getVisionConfig, analyzeMedicineStrip } = require('./src/visionService');
+
+const app = express();
+const PORT = Number(process.env.PORT) || 3000;
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const PUBLIC_DIR = path.join(__dirname, 'public');
+const UPLOADS_DIR = path.join(__dirname, 'uploads');
+
+if (!IS_VERCEL && !fs.existsSync(UPLOADS_DIR)) {
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+}
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    if (allowed.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Unsupported image format. Please upload a JPG, PNG, or WebP photo.'));
+    }
+  }
+});
+
+app.use(express.json({ limit: '15mb' }));
+if (!IS_VERCEL) {
+  app.use('/uploads', express.static(UPLOADS_DIR));
+}
+app.use(express.static(PUBLIC_DIR));
+
+app.get('/api/health', (_req, res) => {
+  const vision = getVisionConfig();
+  res.json({
+    ok: true,
+    configured: vision.configured,
+    provider: vision.provider,
+    model: vision.model,
+    environment: IS_VERCEL ? 'vercel' : 'local',
+    timestamp: new Date().toISOString()
+  });
+});
+
+app.get('/api/samples', (_req, res) => {
+  res.json({ samples: SAMPLE_STRIPS });
+});
+
+app.get('/api/checks', (_req, res) => {
+  const checks = getChecks();
+  res.json({ checks });
+});
+
+app.post('/api/checks', (req, res) => {
+  const payload = req.body;
+  if (!payload || !payload.medicineName) {
+    return res.status(400).json({ error: 'Valid medicine verification result is required.' });
+  }
+  const saved = saveCheck({
+    ...payload,
+    savedToCabinet: true
+  });
+  res.status(201).json({ check: saved, checks: getChecks() });
+});
+
+app.delete('/api/checks/:id', (req, res) => {
+  const removed = deleteCheck(req.params.id);
+  if (!removed) {
+    return res.status(404).json({ error: 'Check record not found.' });
+  }
+  res.json({ ok: true, checks: getChecks() });
+});
+
+function parseBase64Image(dataUrlOrBase64, fallbackMime = 'image/jpeg') {
+  const match = /^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/.exec(dataUrlOrBase64);
+  if (match) {
+    return {
+      mimeType: match[1],
+      buffer: Buffer.from(match[2], 'base64')
+    };
+  }
+  return {
+    mimeType: fallbackMime,
+    buffer: Buffer.from(dataUrlOrBase64, 'base64')
+  };
+}
+
+function persistUploadedImage(buffer, mimeType) {
+  if (IS_VERCEL) {
+    return `data:${mimeType};base64,${buffer.toString('base64')}`;
+  }
+  const extMap = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/gif': 'gif'
+  };
+  const ext = extMap[mimeType] || 'jpg';
+  const filename = `strip-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+  const filePath = path.join(UPLOADS_DIR, filename);
+  fs.writeFileSync(filePath, buffer);
+  return `/uploads/${filename}`;
+}
+
+app.post('/api/analyze', (req, res, next) => {
+  upload.single('image')(req, res, (err) => {
+    if (err) {
+      return res.status(400).json({ error: err.message });
+    }
+    next();
+  });
+}, async (req, res) => {
+  try {
+    const sampleKey = req.body?.sampleKey;
+    if (sampleKey && SAMPLE_STRIPS[sampleKey]) {
+      return res.json({ result: SAMPLE_STRIPS[sampleKey] });
+    }
+
+    let buffer;
+    let mimeType;
+
+    if (req.file) {
+      buffer = req.file.buffer;
+      mimeType = req.file.mimetype;
+    } else if (req.body && req.body.imageBase64) {
+      const parsed = parseBase64Image(req.body.imageBase64, req.body.mimeType || 'image/jpeg');
+      buffer = parsed.buffer;
+      mimeType = parsed.mimeType;
+    } else {
+      return res.status(400).json({ error: 'Please capture or upload a medicine strip image.' });
+    }
+
+    if (!buffer || buffer.length === 0) {
+      return res.status(400).json({ error: 'Uploaded image is empty.' });
+    }
+
+    const analysis = await analyzeMedicineStrip({ buffer, mimeType });
+    const imageUrl = persistUploadedImage(buffer, mimeType);
+    const result = {
+      ...analysis,
+      imageUrl
+    };
+
+    saveCheck(result);
+
+    res.json({ result, checks: getChecks() });
+  } catch (err) {
+    console.error('[DawaCheck /api/analyze error]', err);
+    if (err.code === 'MISSING_API_KEY') {
+      return res.status(503).json({
+        error: err.message,
+        code: 'MISSING_API_KEY'
+      });
+    }
+    res.status(500).json({
+      error: err.message || 'Failed to analyze the medicine strip image.'
+    });
+  }
+});
+
+if (require.main === module) {
+  app.listen(PORT, () => {
+    const vision = getVisionConfig();
+    console.log(`DawaCheck AI Pharmacist server running at http://localhost:${PORT}`);
+    if (vision.configured) {
+      console.log(`AI Vision connected: ${vision.provider} (${vision.model})`);
+    } else {
+      console.log('AI Vision API key not yet set in .env (live camera/upload scans require GEMINI_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY).');
+    }
+  });
+}
+
+module.exports = app;
