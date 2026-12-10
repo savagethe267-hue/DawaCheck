@@ -3,7 +3,8 @@ const SAMPLE_STRIPS = {
     id: 'sample-augmentin',
     sampleKey: 'augmentin',
     source: 'sample',
-    imageUrl: 'https://lh3.googleusercontent.com/aida/ALJJyrC9Rt-L2u0J5xm-7eVqzsgUQ_aO83XwrPLJhS413AiW3KdYU8XdE-YH4KF-OrnrsI8KE49kHZzGtt7Wy65UvLwve0JGqU-bCau1JRsQdyr7nSFLRM2p8uN6QspQrPZMD_0zYk-0nAk56YXkxgWJPRI7mQXP5i9mTRzIZpg_NY__k8qtrhJnfls-qQctpOGLAk0z4_tTb1Ud7BRS2HwkC-dMk4VXCK0rZQi4xFAQoKK1TAvBGeK4DHmAO317AcYE85w_Gig',
+    imageUrl:
+      'https://lh3.googleusercontent.com/aida/ALJJyrC9Rt-L2u0J5xm-7eVqzsgUQ_aO83XwrPLJhS413AiW3KdYU8XdE-YH4KF-OrnrsI8KE49kHZzGtt7Wy65UvLwve0JGqU-bCau1JRsQdyr7nSFLRM2p8uN6QspQrPZMD_0zYk-0nAk56YXkxgWJPRI7mQXP5i9mTRzIZpg_NY__k8qtrhJnfls-qQctpOGLAk0z4_tTb1Ud7BRS2HwkC-dMk4VXCK0rZQi4xFAQoKK1TAvBGeK4DHmAO317AcYE85w_Gig',
     medicineName: 'Augmentin 625 Duo',
     genericComposition: 'Amoxicillin 500 mg + Clavulanic Acid 125 mg · GlaxoSmithKline',
     batchCode: 'AX942B',
@@ -11,13 +12,15 @@ const SAMPLE_STRIPS = {
     expDate: 'OCT 2027',
     batchLine: 'BATCH AX942B · MFG NOV 2025 · EXP OCT 2027',
     category: 'Antibiotic',
-    purpose: 'Treats bacterial infections of the ear, sinus, throat, chest, skin, and urinary tract. Does not treat viral colds or flu.',
+    purpose:
+      'Treats bacterial infections of the ear, sinus, throat, chest, skin, and urinary tract. Does not treat viral colds or flu.',
     authenticity: {
       status: 'authentic',
       confidenceScore: 96,
       badgeLabel: 'Authentic Strip',
       pillLabel: 'Verified Real',
-      summary: 'Batch AX942B, GS1 barcode print spacing, and manufacturer foil stamp match official pharmacy registry records.',
+      summary:
+        'Batch AX942B, GS1 barcode print spacing, and manufacturer foil stamp match official pharmacy registry records.',
       indicators: [
         'Sharp micro-printed GlaxoSmithKline foil embossing with no ink bleeding',
         'Consistent dot-matrix batch & expiry stamp alignment (AX942B)',
@@ -33,12 +36,14 @@ const SAMPLE_STRIPS = {
     },
     dosage: {
       population: 'Adults',
-      instructions: 'Take 1 tablet every 12 hours at the start of a meal. Complete the full prescribed course.',
+      instructions:
+        'Take 1 tablet every 12 hours at the start of a meal. Complete the full prescribed course.',
       scheduleTags: ['Morning', 'Evening', 'With Meal'],
       maxDaily: 'MAX: 2 TABS / 24H',
       warning: 'Penicillin allergy check'
     },
-    disclaimer: 'AI Pharmacist guidance supports safe household use. Confirm prescription antibiotics with your doctor.',
+    disclaimer:
+      'AI Pharmacist guidance supports safe household use. Confirm prescription antibiotics with your doctor.',
     savedToCabinet: true,
     checkedAt: '2026-12-09T06:00:00.000Z'
   },
@@ -46,7 +51,8 @@ const SAMPLE_STRIPS = {
     id: 'sample-pand',
     sampleKey: 'pand',
     source: 'sample',
-    imageUrl: 'https://lh3.googleusercontent.com/aida/ALJJyrCnrFKfLkiwsUv5_l5OWxg0GMEPSTRO3t23--59JvR7WMdsKlwefpfN4x_XOTVPkujlzImpJLXop_IM8W7C7gVU-QQEuPg1-vxHlJ-5WbHHYbLKW1kviylGFyKm9pEjHidg8fIYrOiyo875203H-PMPc6Upa0nwBLOO7P3M9i63ecPL8b6-R4vptDRmrsKtpAUpXPunEaP07LoQKCCfLdML1nK8K6BygxmB-vHaKuZm8xaTSnvybJAaVUhJC_bk',
+    imageUrl:
+      'https://lh3.googleusercontent.com/aida/ALJJyrCnrFKfLkiwsUv5_l5OWxg0GMEPSTRO3t23--59JvR7WMdsKlwefpfN4x_XOTVPkujlzImpJLXop_IM8W7C7gVU-QQEuPg1-vxHlJ-5WbHHYbLKW1kviylGFyKm9pEjHidg8fIYrOiyo875203H-PMPc6Upa0nwBLOO7P3M9i63ecPL8b6-R4vptDRmrsKtpAUpXPunEaP07LoQKCCfLdML1nK8K6BygxmB-vHaKuZm8xaTSnvybJAaVUhJC_bk',
     medicineName: 'Pan-D Capsule',
     genericComposition: 'Pantoprazole 40 mg + Domperidone 30 mg · Alkem Laboratories',
     batchCode: 'PL408K',
@@ -81,7 +87,8 @@ const SAMPLE_STRIPS = {
       maxDaily: 'MAX: 1 CAP / 24H',
       warning: 'Swallow whole; do not crush'
     },
-    disclaimer: 'AI Pharmacist guidance supports safe household use. Consult a doctor if heartburn persists beyond 14 days.',
+    disclaimer:
+      'AI Pharmacist guidance supports safe household use. Consult a doctor if heartburn persists beyond 14 days.',
     savedToCabinet: true,
     checkedAt: '2026-12-08T18:30:00.000Z'
   },
@@ -118,12 +125,14 @@ const SAMPLE_STRIPS = {
     },
     dosage: {
       population: 'Adults (Do Not Take)',
-      instructions: 'Do not take expired tablets. Standard fresh Dolo 650 dose is 1 tablet every 6 to 8 hours if needed for fever.',
+      instructions:
+        'Do not take expired tablets. Standard fresh Dolo 650 dose is 1 tablet every 6 to 8 hours if needed for fever.',
       scheduleTags: ['Do Not Take'],
       maxDaily: 'MAX: 4 TABS / 24H',
       warning: 'Avoid extra paracetamol'
     },
-    disclaimer: 'This strip is expired and should not be consumed. Obtain a fresh strip and consult a pharmacist if symptoms persist.',
+    disclaimer:
+      'This strip is expired and should not be consumed. Obtain a fresh strip and consult a pharmacist if symptoms persist.',
     savedToCabinet: true,
     checkedAt: '2026-12-07T14:15:00.000Z'
   }

@@ -5,6 +5,14 @@
     {
       "source": "/api/(.*)",
       "destination": "/api/index.js"
+    },
+    {
+      "source": "/(login|register|scan|cabinet|history|dashboard|profile|privacy)",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/scans/(.*)",
+      "destination": "/index.html"
     }
   ]
 }

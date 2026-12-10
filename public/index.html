@@ -1,702 +1,2025 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DawaCheck — AI Pharmacist Strip Scanner</title>
-  <link rel="icon" type="image/png" href="/assets/logo.png">
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">
-    globalThis.tailwind = globalThis.tailwind || {};
-    globalThis.tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            'success': '#0F766E',
-            'on-success': '#FFFFFF',
-            'success-container': '#CCFBF1',
-            'on-success-container': '#064E3B',
-            'warning': '#B45309',
-            'on-warning': '#FFFFFF',
-            'warning-container': '#FEF3C7',
-            'on-warning-container': '#78350F',
-            'light-primary': '#0F766E',
-            'light-on-primary': '#FFFFFF',
-            'light-primary-container': '#115E59',
-            'light-secondary': '#475569',
-            'light-secondary-container': '#E0F2FE',
-            'light-on-secondary-container': '#0C4A6E',
-            'light-error': '#BE123C',
-            'light-error-container': '#FFE4E6',
-            'light-on-error-container': '#881337',
-            'light-surface': '#F6FAF9',
-            'light-surface-container-lowest': '#FFFFFF',
-            'light-surface-container-low': '#F1F7F6',
-            'light-on-surface': '#0F172A',
-            'light-on-surface-variant': '#475569',
-            'light-outline': '#94A3B8',
-            'light-outline-variant': '#CBD5E1',
-            'dark-primary': '#2DD4BF',
-            'dark-on-primary': '#042F2E',
-            'dark-secondary-container': '#0F2942',
-            'dark-on-secondary-container': '#BAE6FD',
-            'dark-error': '#FDA4AF',
-            'dark-error-container': '#4C0519',
-            'dark-on-error-container': '#FFE4E6',
-            'dark-surface': '#070B14',
-            'dark-surface-container-lowest': '#0D1322',
-            'dark-surface-container-low': '#11192C',
-            'dark-surface-container': '#162036',
-            'dark-surface-container-high': '#1E293B',
-            'dark-on-surface': '#F1F5F9',
-            'dark-on-surface-variant': '#94A3B8',
-            'dark-outline': '#475569',
-            'dark-outline-variant': '#1E293B'
-          },
-          fontFamily: {
-            'display': ['"Nunito"', 'system-ui', 'sans-serif'],
-            'headline': ['"Nunito"', 'system-ui', 'sans-serif'],
-            'title': ['"Lato"', 'system-ui', 'sans-serif'],
-            'body': ['"Lato"', 'system-ui', 'sans-serif'],
-            'label': ['"Lato"', 'system-ui', 'sans-serif'],
-            'mono': ['"Source Code Pro"', 'monospace']
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DawaCheck — AI Pharmacist Medicine Strip Scanner</title>
+    <link rel="icon" type="image/png" href="/assets/logo.png" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      globalThis.tailwind = globalThis.tailwind || {};
+      globalThis.tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              success: '#0F766E',
+              'on-success': '#FFFFFF',
+              'success-container': '#CCFBF1',
+              'on-success-container': '#064E3B',
+              warning: '#B45309',
+              'on-warning': '#FFFFFF',
+              'warning-container': '#FEF3C7',
+              'on-warning-container': '#78350F',
+              'light-primary': '#0F766E',
+              'light-on-primary': '#FFFFFF'
+            },
+            fontFamily: {
+              display: ['"Nunito"', 'system-ui', 'sans-serif'],
+              headline: ['"Nunito"', 'system-ui', 'sans-serif'],
+              title: ['"Lato"', 'system-ui', 'sans-serif'],
+              body: ['"Lato"', 'system-ui', 'sans-serif'],
+              label: ['"Lato"', 'system-ui', 'sans-serif'],
+              mono: ['"Source Code Pro"', 'monospace']
+            }
           }
         }
+      };
+    </script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Nunito:wght@600;700;800&family=Source+Code+Pro:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <style>
+      .material-symbols-outlined {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        line-height: 1 !important;
+        box-sizing: content-box;
+        overflow: hidden;
+        white-space: nowrap;
+        direction: ltr;
+        vertical-align: middle;
       }
-    };
-  </script>
-  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Nunito:wght@600;700;800&family=Source+Code+Pro:wght@500;600;700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
-  <style>
-    .material-symbols-outlined {
-      display: inline-block;
-      width: 1em;
-      height: 1em;
-      line-height: 1 !important;
-      box-sizing: content-box;
-      overflow: hidden;
-      white-space: nowrap;
-      direction: ltr;
-      vertical-align: middle;
-    }
 
-    /* Refined Health-Tech Mesh Gradient Canvas */
-    .health-mesh-bg {
-      background-color: #f4faf9;
-      background-image:
-        radial-gradient(at 12% 8%, rgba(16, 185, 129, 0.14) 0px, transparent 48%),
-        radial-gradient(at 88% 12%, rgba(14, 165, 233, 0.12) 0px, transparent 45%),
-        radial-gradient(at 50% 92%, rgba(15, 118, 110, 0.08) 0px, transparent 52%);
-    }
-    html.dark .health-mesh-bg {
-      background-color: #070b14;
-      background-image:
-        radial-gradient(at 14% 10%, rgba(16, 185, 129, 0.16) 0px, transparent 46%),
-        radial-gradient(at 86% 16%, rgba(56, 189, 248, 0.12) 0px, transparent 44%),
-        radial-gradient(at 50% 95%, rgba(20, 184, 166, 0.09) 0px, transparent 50%);
-    }
-
-    /* Viewfinder Corner Brackets */
-    .vf-bracket {
-      position: absolute;
-      width: 22px;
-      height: 22px;
-      border-color: #0d9488;
-      transition: transform 220ms cubic-bezier(0.2, 0, 0, 1), border-color 220ms ease, opacity 220ms ease;
-      pointer-events: none;
-    }
-    html.dark .vf-bracket {
-      border-color: #2dd4bf;
-    }
-    .vf-tl { top: 10px; left: 10px; border-top: 2.5px solid; border-left: 2.5px solid; border-top-left-radius: 6px; }
-    .vf-tr { top: 10px; right: 10px; border-top: 2.5px solid; border-right: 2.5px solid; border-top-right-radius: 6px; }
-    .vf-bl { bottom: 10px; left: 10px; border-bottom: 2.5px solid; border-left: 2.5px solid; border-bottom-left-radius: 6px; }
-    .vf-br { bottom: 10px; right: 10px; border-bottom: 2.5px solid; border-right: 2.5px solid; border-bottom-right-radius: 6px; }
-
-    #dropzone:hover .vf-tl, #dropzone.drag-active .vf-tl { transform: translate(-3px, -3px); }
-    #dropzone:hover .vf-tr, #dropzone.drag-active .vf-tr { transform: translate(3px, -3px); }
-    #dropzone:hover .vf-bl, #dropzone.drag-active .vf-bl { transform: translate(-3px, 3px); }
-    #dropzone:hover .vf-br, #dropzone.drag-active .vf-br { transform: translate(3px, 3px); }
-
-    #dropzone:hover {
-      box-shadow: 0 18px 40px -18px rgba(13, 148, 136, 0.28);
-    }
-
-    /* Laser Scan Beam Animation */
-    .scan-grid-overlay {
-      background-image:
-        linear-gradient(to right, rgba(45, 212, 191, 0.12) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(45, 212, 191, 0.12) 1px, transparent 1px);
-      background-size: 20px 20px;
-    }
-
-    .laser-beam {
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, transparent 0%, #2dd4bf 20%, #a7f3d0 50%, #2dd4bf 80%, transparent 100%);
-      box-shadow: 0 0 14px 3px rgba(45, 212, 191, 0.75), 0 0 28px 6px rgba(16, 185, 129, 0.45);
-      animation: scanBeam 1.75s ease-in-out infinite;
-    }
-
-    @keyframes scanBeam {
-      0% { top: 6%; opacity: 0.35; }
-      50% { top: 90%; opacity: 1; }
-      100% { top: 6%; opacity: 0.35; }
-    }
-
-    /* Staggered Card Reveal Animation */
-    .reveal-card {
-      animation: cardSlideUp 340ms cubic-bezier(0.2, 0, 0, 1) both;
-      animation-delay: var(--reveal-delay, 0ms);
-    }
-
-    @keyframes cardSlideUp {
-      from { opacity: 0; transform: translateY(10px) scale(0.99); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
+      .health-mesh-bg {
+        background-color: #f4faf9;
+        background-image:
+          radial-gradient(at 12% 8%, rgba(16, 185, 129, 0.14) 0px, transparent 48%),
+          radial-gradient(at 88% 12%, rgba(14, 165, 233, 0.12) 0px, transparent 45%),
+          radial-gradient(at 50% 92%, rgba(15, 118, 110, 0.08) 0px, transparent 52%);
       }
-    }
-  </style>
-</head>
-<body class="health-mesh-bg text-slate-900 dark:text-slate-100 font-body antialiased transition-colors duration-200">
-  <div class="min-h-screen flex flex-col">
-    <!-- Glassmorphic Sticky Top Navbar -->
-    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/80 dark:bg-slate-900/75 border-b border-slate-200/80 dark:border-slate-800/80 shadow-xs">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-        <a href="#scanner" class="flex items-center gap-2.5 group">
-          <div class="relative">
-            <img src="/assets/logo.png" alt="DawaCheck logo" class="w-9 h-9 rounded-lg object-cover border border-teal-500/30 shadow-xs group-hover:scale-105 transition-transform duration-150">
-            <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
-          </div>
-          <div class="flex flex-col">
-            <span class="font-headline font-extrabold text-[18px] tracking-tight text-slate-900 dark:text-white leading-none">DawaCheck</span>
-            <span class="font-label text-[11px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400 mt-0.5">AI Pharmacist</span>
-          </div>
-        </a>
+      html.dark .health-mesh-bg {
+        background-color: #070b14;
+        background-image:
+          radial-gradient(at 14% 10%, rgba(16, 185, 129, 0.16) 0px, transparent 46%),
+          radial-gradient(at 86% 16%, rgba(56, 189, 248, 0.12) 0px, transparent 44%),
+          radial-gradient(at 50% 95%, rgba(20, 184, 166, 0.09) 0px, transparent 50%);
+      }
 
-        <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-6">
-          <a href="#scanner" class="font-label text-sm font-bold text-teal-700 dark:text-teal-300 border-b-2 border-teal-600 dark:border-teal-400 py-5">Scan Strip</a>
-          <a href="#recent-checks" class="font-label text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white py-5 transition-colors">Recent Checks</a>
-          <a href="#safety-guide" class="font-label text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white py-5 transition-colors">Safety Guide</a>
-        </nav>
+      .vf-bracket {
+        position: absolute;
+        width: 22px;
+        height: 22px;
+        border-color: #0d9488;
+        transition:
+          transform 220ms cubic-bezier(0.2, 0, 0, 1),
+          border-color 220ms ease;
+        pointer-events: none;
+      }
+      html.dark .vf-bracket {
+        border-color: #2dd4bf;
+      }
+      .vf-tl {
+        top: 10px;
+        left: 10px;
+        border-top: 2.5px solid;
+        border-left: 2.5px solid;
+        border-top-left-radius: 6px;
+      }
+      .vf-tr {
+        top: 10px;
+        right: 10px;
+        border-top: 2.5px solid;
+        border-right: 2.5px solid;
+        border-top-right-radius: 6px;
+      }
+      .vf-bl {
+        bottom: 10px;
+        left: 10px;
+        border-bottom: 2.5px solid;
+        border-left: 2.5px solid;
+        border-bottom-left-radius: 6px;
+      }
+      .vf-br {
+        bottom: 10px;
+        right: 10px;
+        border-bottom: 2.5px solid;
+        border-right: 2.5px solid;
+        border-bottom-right-radius: 6px;
+      }
 
-        <div class="flex items-center gap-2 shrink-0">
-          <!-- AI Vision Status Pill -->
-          <button id="btn-api-status" type="button" title="Check AI Vision API connection" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 font-label text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-teal-500 transition-colors">
-            <span id="api-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-            <span id="api-status-text">Checking AI...</span>
-          </button>
+      #dropzone:hover .vf-tl,
+      #dropzone.drag-active .vf-tl {
+        transform: translate(-3px, -3px);
+      }
+      #dropzone:hover .vf-tr,
+      #dropzone.drag-active .vf-tr {
+        transform: translate(3px, -3px);
+      }
+      #dropzone:hover .vf-bl,
+      #dropzone.drag-active .vf-bl {
+        transform: translate(-3px, 3px);
+      }
+      #dropzone:hover .vf-br,
+      #dropzone.drag-active .vf-br {
+        transform: translate(3px, 3px);
+      }
 
-          <!-- Family Checks Count Badge -->
-          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-950/60 border border-sky-200/70 dark:border-sky-800/60">
-            <span class="hidden sm:inline font-label text-xs font-bold text-sky-900 dark:text-sky-200">Family Checks</span>
-            <span id="family-checks-count" role="status" class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-sky-600 text-white font-label text-xs font-bold tabular-nums">3</span>
-          </div>
+      .scan-grid-overlay {
+        background-image:
+          linear-gradient(to right, rgba(45, 212, 191, 0.12) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(45, 212, 191, 0.12) 1px, transparent 1px);
+        background-size: 20px 20px;
+      }
 
-          <!-- Admin Lock / Unlock Button -->
-          <button id="btn-admin-toggle" type="button" title="Admin Lock / Unlock Delete Access" aria-label="Admin access" class="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200 hover:border-teal-500 transition-colors">
-            <span id="admin-lock-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">lock</span>
-            <span id="admin-lock-label" class="hidden sm:inline font-label text-xs font-bold">Admin</span>
-          </button>
+      .laser-beam {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          #2dd4bf 20%,
+          #a7f3d0 50%,
+          #2dd4bf 80%,
+          transparent 100%
+        );
+        box-shadow:
+          0 0 14px 3px rgba(45, 212, 191, 0.75),
+          0 0 28px 6px rgba(16, 185, 129, 0.45);
+        animation: scanBeam 1.75s ease-in-out infinite;
+      }
 
-          <!-- Dark / Light Mode Toggle -->
-          <button id="btn-theme-toggle" type="button" aria-label="Toggle dark mode" class="w-9 h-9 rounded-full inline-flex items-center justify-center border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-amber-300 hover:border-teal-500 transition-colors">
-            <span id="theme-icon" class="material-symbols-outlined text-[19px]" aria-hidden="true">dark_mode</span>
-          </button>
-        </div>
-      </div>
-    </header>
+      @keyframes scanBeam {
+        0% {
+          top: 6%;
+          opacity: 0.35;
+        }
+        50% {
+          top: 90%;
+          opacity: 1;
+        }
+        100% {
+          top: 6%;
+          opacity: 0.35;
+        }
+      }
 
-    <!-- Main Split Workspace -->
-    <main id="scanner" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col gap-10">
-      <!-- Missing API Key Alert -->
-      <div id="api-key-banner" class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-300/70 dark:border-amber-700/60 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-        <div class="flex items-start sm:items-center gap-2.5">
-          <span class="material-symbols-outlined shrink-0 mt-0.5 sm:mt-0 text-amber-600 dark:text-amber-400" aria-hidden="true">key</span>
-          <p class="font-body text-sm">
-            <strong>AI Vision key not set in <code>.env</code>.</strong> Add <code>GEMINI_API_KEY</code>, <code>OPENAI_API_KEY</code>, or <code>ANTHROPIC_API_KEY</code> to analyze live camera/uploaded medicine strips. Sample strips work immediately.
-          </p>
-        </div>
-        <button id="btn-recheck-env" type="button" class="shrink-0 px-3.5 py-1.5 rounded-full bg-amber-900 dark:bg-amber-400 text-white dark:text-slate-950 font-label text-xs font-bold hover:opacity-90 transition-opacity">
-          Recheck .env
-        </button>
-      </div>
+      .reveal-card {
+        animation: cardSlideUp 280ms cubic-bezier(0.2, 0, 0, 1) both;
+        animation-delay: var(--reveal-delay, 0ms);
+      }
 
-      <!-- Error Alert -->
-      <div id="error-banner" class="hidden rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-900 dark:text-rose-200 border border-rose-200 dark:border-rose-800 px-4 py-3 flex items-center justify-between gap-4 shadow-xs" role="alert">
-        <div class="flex items-center gap-2.5">
-          <span class="material-symbols-outlined shrink-0 text-rose-600 dark:text-rose-400" aria-hidden="true">error</span>
-          <p id="error-banner-text" class="font-body text-sm"></p>
-        </div>
-        <button id="btn-dismiss-error" type="button" aria-label="Dismiss error" class="p-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10">
-          <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
-        </button>
-      </div>
+      @keyframes cardSlideUp {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
 
-      <section class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-        <!-- Left Column: Interactive AI Scanner Dropzone & Sample Cards -->
-        <div class="lg:col-span-5 flex flex-col gap-5">
-          <div class="flex flex-col gap-2">
-            <div class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-emerald-500/10 dark:bg-emerald-400/10 border border-emerald-500/25 text-teal-800 dark:text-teal-300 font-label text-xs font-bold">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              Instant Blister Pack Verification
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body
+    class="health-mesh-bg text-slate-900 dark:text-slate-100 font-body antialiased transition-colors duration-200"
+  >
+    <div class="min-h-screen flex flex-col pb-16 md:pb-0">
+      <!-- Top Sticky Header -->
+      <header
+        class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-900/80 border-b border-slate-200/80 dark:border-slate-800/80 shadow-xs"
+      >
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+          <a href="/" data-route="/" class="flex items-center gap-2 group shrink-0">
+            <div class="relative">
+              <img
+                src="/assets/logo.png"
+                alt="DawaCheck logo"
+                class="w-9 h-9 rounded-lg object-cover border border-teal-500/30 shadow-xs"
+              />
+              <span
+                class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"
+              ></span>
             </div>
-            <h1 class="font-display font-extrabold text-3xl sm:text-[36px] leading-tight tracking-tight text-slate-900 dark:text-white text-balance">
-              Check any medicine strip in seconds
-            </h1>
-            <p class="font-body text-sm sm:text-base text-slate-600 dark:text-slate-300 text-pretty max-w-prose">
-              Capture or upload a clear photo of the back of your blister pack to verify its purpose, visual authenticity, shelf-life expiry, and safe dose.
+            <div class="flex flex-col">
+              <span
+                class="font-headline font-extrabold text-[17px] tracking-tight text-slate-900 dark:text-white leading-none"
+                >DawaCheck</span
+              >
+              <span
+                class="font-label text-[10px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400 mt-0.5"
+                >AI Pharmacist</span
+              >
+            </div>
+          </a>
+
+          <!-- Desktop Primary Nav (Authenticated) -->
+          <nav
+            id="nav-auth-desktop"
+            aria-label="Authenticated navigation"
+            class="hidden md:flex items-center gap-5"
+          >
+            <a
+              href="/scan"
+              data-route="/scan"
+              class="nav-link font-label text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-300 py-5 border-b-2 border-transparent transition-colors"
+              >Scan Strip</a
+            >
+            <a
+              href="/cabinet"
+              data-route="/cabinet"
+              class="nav-link font-label text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-300 py-5 border-b-2 border-transparent transition-colors"
+              >Cabinet</a
+            >
+            <a
+              href="/history"
+              data-route="/history"
+              class="nav-link font-label text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-300 py-5 border-b-2 border-transparent transition-colors"
+              >History</a
+            >
+            <a
+              href="/dashboard"
+              data-route="/dashboard"
+              class="nav-link font-label text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-300 py-5 border-b-2 border-transparent transition-colors"
+              >Dashboard</a
+            >
+            <a
+              href="/profile"
+              data-route="/profile"
+              class="nav-link font-label text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-300 py-5 border-b-2 border-transparent transition-colors"
+              >Profile</a
+            >
+          </nav>
+
+          <!-- Desktop Guest Nav -->
+          <nav
+            id="nav-guest-desktop"
+            aria-label="Public navigation"
+            class="hidden md:flex items-center gap-5"
+          >
+            <a
+              href="/"
+              data-route="/"
+              class="nav-link font-label text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-300 py-5 border-b-2 border-transparent transition-colors"
+              >Overview</a
+            >
+            <a
+              href="/privacy"
+              data-route="/privacy"
+              class="nav-link font-label text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-teal-700 dark:hover:text-teal-300 py-5 border-b-2 border-transparent transition-colors"
+              >Safety &amp; Privacy</a
+            >
+          </nav>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <!-- AI Status Pill -->
+            <button
+              id="btn-api-status"
+              type="button"
+              title="AI Vision & Database Status"
+              class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 font-label text-xs font-bold text-slate-700 dark:text-slate-200"
+            >
+              <span id="api-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span id="api-status-text">Checking...</span>
+            </button>
+
+            <!-- Daily AI Quota Pill (when logged in) -->
+            <div
+              id="header-quota-pill"
+              class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-950/60 border border-sky-200/70 dark:border-sky-800/60"
+            >
+              <span class="font-label text-[11px] font-bold text-sky-900 dark:text-sky-200">AI Quota</span>
+              <span
+                id="header-quota-text"
+                class="font-mono text-xs font-bold text-sky-700 dark:text-sky-300 tabular-nums"
+                >0/20</span
+              >
+            </div>
+
+            <!-- Guest Action Buttons -->
+            <div id="header-guest-actions" class="flex items-center gap-1.5">
+              <a
+                href="/login"
+                data-route="/login"
+                class="px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 font-label text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-teal-500"
+                >Log In</a
+              >
+              <a
+                href="/register"
+                data-route="/register"
+                class="px-3.5 py-1.5 rounded-full bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 font-label text-xs font-bold hover:opacity-90"
+                >Sign Up</a
+              >
+            </div>
+
+            <!-- Auth User Actions -->
+            <div id="header-user-actions" class="hidden flex items-center gap-1.5">
+              <span
+                id="header-user-name"
+                class="hidden sm:inline font-label text-xs font-bold text-slate-700 dark:text-slate-200 max-w-28 truncate"
+              ></span>
+              <button
+                id="btn-logout"
+                type="button"
+                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 font-label text-xs font-bold text-slate-700 dark:text-slate-200 hover:border-rose-400 hover:text-rose-600 dark:hover:text-rose-300 transition-colors"
+              >
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">logout</span>
+                <span class="hidden sm:inline">Log Out</span>
+              </button>
+            </div>
+
+            <!-- Dark / Light Theme Toggle -->
+            <button
+              id="btn-theme-toggle"
+              type="button"
+              aria-label="Toggle dark mode"
+              class="w-9 h-9 rounded-full inline-flex items-center justify-center border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/80 text-slate-700 dark:text-amber-300 hover:border-teal-500 transition-colors"
+            >
+              <span id="theme-icon" class="material-symbols-outlined text-[19px]" aria-hidden="true"
+                >dark_mode</span
+              >
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Global Banners -->
+      <div class="max-w-6xl w-full mx-auto px-3 sm:px-6 pt-4 flex flex-col gap-3">
+        <div
+          id="global-medical-notice"
+          class="rounded-xl bg-sky-50/90 dark:bg-sky-950/50 border border-sky-200/80 dark:border-sky-800/60 px-3.5 py-2 flex items-center justify-between gap-2 text-xs text-sky-950 dark:text-sky-100"
+        >
+          <div class="flex items-center gap-2">
+            <span
+              class="material-symbols-outlined text-base text-sky-700 dark:text-sky-300 shrink-0"
+              aria-hidden="true"
+              >medical_information</span
+            >
+            <span
+              ><strong>Not medical advice:</strong> DawaCheck is an informational medicine-strip verification
+              aid. Always confirm prescription drugs with a licensed doctor or pharmacist.</span
+            >
+          </div>
+          <a
+            href="/privacy"
+            data-route="/privacy"
+            class="shrink-0 font-label font-bold underline hover:opacity-80"
+            >Privacy &amp; Safety</a
+          >
+        </div>
+
+        <div
+          id="api-key-banner"
+          class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-300/70 dark:border-amber-700/60 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div class="flex items-start sm:items-center gap-2.5">
+            <span
+              class="material-symbols-outlined shrink-0 text-amber-600 dark:text-amber-400"
+              aria-hidden="true"
+              >key</span
+            >
+            <p class="font-body text-xs sm:text-sm">
+              <strong>Live AI Vision key not configured in server environment.</strong> Sample medicine strips
+              work immediately; add <code>GEMINI_API_KEY</code>, <code>OPENAI_API_KEY</code>, or
+              <code>ANTHROPIC_API_KEY</code> for live camera/photo scans.
             </p>
           </div>
+          <button
+            id="btn-recheck-env"
+            type="button"
+            class="shrink-0 px-3.5 py-1.5 rounded-full bg-amber-900 dark:bg-amber-400 text-white dark:text-slate-950 font-label text-xs font-bold"
+          >
+            Recheck
+          </button>
+        </div>
 
-          <!-- Viewfinder Dropzone with Corner Brackets & Laser Scan Overlay -->
-          <div id="dropzone" tabindex="0" class="relative rounded-2xl bg-white/90 dark:bg-slate-900/80 backdrop-blur-sm border border-slate-200/90 dark:border-slate-700/80 shadow-lg shadow-slate-900/5 dark:shadow-black/30 p-6 flex flex-col items-center text-center gap-4 transition-all duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600">
-            <!-- Animated Viewfinder Corner Brackets -->
-            <span class="vf-bracket vf-tl" aria-hidden="true"></span>
-            <span class="vf-bracket vf-tr" aria-hidden="true"></span>
-            <span class="vf-bracket vf-bl" aria-hidden="true"></span>
-            <span class="vf-bracket vf-br" aria-hidden="true"></span>
+        <div
+          id="toast-banner"
+          class="hidden rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 px-4 py-3 flex items-center justify-between gap-4"
+          role="status"
+        >
+          <div class="flex items-center gap-2.5">
+            <span
+              class="material-symbols-outlined shrink-0 text-emerald-600 dark:text-emerald-400"
+              aria-hidden="true"
+              >check_circle</span
+            >
+            <p id="toast-banner-text" class="font-body text-sm"></p>
+          </div>
+          <button
+            id="btn-dismiss-toast"
+            type="button"
+            aria-label="Dismiss notification"
+            class="p-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10"
+          >
+            <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+          </button>
+        </div>
 
-            <!-- Preview Image + Laser Scan Beam Overlay -->
-            <div id="dropzone-preview-wrap" class="hidden w-full">
-              <div class="relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-950/5 dark:bg-slate-950/60">
-                <img id="dropzone-preview-img" src="" alt="Selected medicine strip preview" class="w-full h-48 object-contain">
+        <div
+          id="error-banner"
+          class="hidden rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-900 dark:text-rose-200 border border-rose-200 dark:border-rose-800 px-4 py-3 flex items-center justify-between gap-4"
+          role="alert"
+        >
+          <div class="flex items-center gap-2.5">
+            <span
+              class="material-symbols-outlined shrink-0 text-rose-600 dark:text-rose-400"
+              aria-hidden="true"
+              >error</span
+            >
+            <p id="error-banner-text" class="font-body text-sm"></p>
+          </div>
+          <button
+            id="btn-dismiss-error"
+            type="button"
+            aria-label="Dismiss error"
+            class="p-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10"
+          >
+            <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </div>
 
-                <!-- Laser Scan Overlay (active during AI analysis) -->
-                <div id="scan-overlay" class="hidden absolute inset-0 bg-slate-950/55 backdrop-blur-[1px] scan-grid-overlay flex flex-col justify-between p-3">
-                  <div class="laser-beam" aria-hidden="true"></div>
-                  <div class="flex items-center justify-between">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/85 border border-teal-400/40 text-teal-300 font-mono text-[11px] font-semibold">
-                      <span class="w-2 h-2 rounded-full bg-teal-400 animate-ping"></span>
-                      AI VISION SCANNING
-                    </span>
+      <!-- Main Page Container -->
+      <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-6 flex flex-col gap-8">
+        <!-- VIEW 1: LANDING PAGE (/) -->
+        <section id="view-landing" class="view-section hidden flex flex-col gap-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div class="lg:col-span-6 flex flex-col gap-5">
+              <div
+                class="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-teal-800 dark:text-teal-300 font-label text-xs font-bold"
+              >
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                For Patients, Caregivers &amp; Families
+              </div>
+              <h1
+                class="font-display font-extrabold text-3xl sm:text-4xl leading-tight tracking-tight text-slate-900 dark:text-white"
+              >
+                Verify any medicine strip before your family takes it
+              </h1>
+              <p class="font-body text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                Snap a photo of any blister pack to check <strong>what it is for</strong>, inspect
+                <strong>visual authenticity indicators</strong>, verify its <strong>expiry stamp</strong>, and
+                get <strong>plain-language dosage guidance</strong>—cross-checked against your personal Family
+                Medicine Cabinet.
+              </p>
+              <div class="flex flex-wrap items-center gap-3">
+                <a
+                  href="/register"
+                  data-route="/register"
+                  class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-teal-700 to-emerald-600 text-white font-label text-sm font-bold shadow-md shadow-teal-700/20 hover:opacity-95"
+                >
+                  <span>Create Free Account</span>
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">arrow_forward</span>
+                </a>
+                <a
+                  href="/login"
+                  data-route="/login"
+                  class="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-label text-sm font-bold text-slate-800 dark:text-slate-100 hover:border-teal-500"
+                >
+                  Log In
+                </a>
+                <button
+                  id="btn-landing-demo-login"
+                  type="button"
+                  class="inline-flex items-center gap-1.5 px-4 py-3 rounded-full bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-sky-900 dark:text-sky-200 font-label text-xs font-bold hover:opacity-90"
+                >
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">bolt</span>
+                  <span>Try Demo Account</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-3 gap-3 pt-2">
+                <div
+                  class="p-3 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800"
+                >
+                  <p class="font-headline font-extrabold text-lg text-teal-700 dark:text-teal-300">
+                    4 Pillars
+                  </p>
+                  <p class="font-body text-xs text-slate-600 dark:text-slate-400">
+                    Purpose, Real/Fake, Expiry, Dose
+                  </p>
+                </div>
+                <div
+                  class="p-3 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800"
+                >
+                  <p class="font-headline font-extrabold text-lg text-teal-700 dark:text-teal-300">
+                    Cabinet AI
+                  </p>
+                  <p class="font-body text-xs text-slate-600 dark:text-slate-400">
+                    Flags duplicate active ingredients
+                  </p>
+                </div>
+                <div
+                  class="p-3 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800"
+                >
+                  <p class="font-headline font-extrabold text-lg text-teal-700 dark:text-teal-300">
+                    EN &amp; Urdu
+                  </p>
+                  <p class="font-body text-xs text-slate-600 dark:text-slate-400">
+                    Plain-spoken family guidance
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Interactive Landing Preview Card -->
+            <div
+              class="lg:col-span-6 rounded-2xl bg-white/95 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 shadow-xl p-5 sm:p-6 flex flex-col gap-4"
+            >
+              <div
+                class="flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-slate-800 pb-3"
+              >
+                <div>
+                  <span
+                    class="font-label text-xs font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400"
+                    >Interactive Sample Preview</span
+                  >
+                  <h2 class="font-headline font-bold text-lg text-slate-900 dark:text-white">
+                    See what DawaCheck checks
+                  </h2>
+                </div>
+                <div class="flex gap-1.5">
+                  <button
+                    type="button"
+                    data-landing-sample="augmentin"
+                    class="landing-sample-btn px-3 py-1 rounded-full bg-teal-700 text-white font-label text-xs font-bold"
+                  >
+                    Augmentin
+                  </button>
+                  <button
+                    type="button"
+                    data-landing-sample="dolo650"
+                    class="landing-sample-btn px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-label text-xs font-bold"
+                  >
+                    Expired Strip
+                  </button>
+                </div>
+              </div>
+              <div id="landing-sample-preview" class="flex flex-col gap-3"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: LOGIN (/login) -->
+        <section id="view-login" class="view-section hidden max-w-md w-full mx-auto py-4">
+          <div
+            class="rounded-2xl bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-8 flex flex-col gap-5"
+          >
+            <div>
+              <h1 class="font-headline font-extrabold text-2xl text-slate-900 dark:text-white">
+                Log in to DawaCheck
+              </h1>
+              <p class="font-body text-sm text-slate-600 dark:text-slate-300 mt-1">
+                Access your Medicine Cabinet, scan history, and safety dashboard.
+              </p>
+            </div>
+
+            <form id="login-form" class="flex flex-col gap-4">
+              <div class="flex flex-col gap-1.5">
+                <label
+                  for="login-email"
+                  class="font-label text-xs font-bold text-slate-700 dark:text-slate-200"
+                  >Email address</label
+                >
+                <input
+                  id="login-email"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  placeholder="you@example.com"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label
+                  for="login-password"
+                  class="font-label text-xs font-bold text-slate-700 dark:text-slate-200"
+                  >Password</label
+                >
+                <input
+                  id="login-password"
+                  type="password"
+                  required
+                  autocomplete="current-password"
+                  placeholder="Enter your password"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <button
+                id="btn-login-submit"
+                type="submit"
+                class="w-full py-3 rounded-full bg-gradient-to-r from-teal-700 to-emerald-600 text-white font-label text-sm font-bold hover:opacity-95 disabled:opacity-60"
+              >
+                Log In
+              </button>
+            </form>
+
+            <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-2">
+              <button
+                id="btn-fill-demo"
+                type="button"
+                class="w-full py-2.5 rounded-full bg-sky-50 dark:bg-sky-950/60 border border-sky-200 dark:border-sky-800 text-sky-900 dark:text-sky-200 font-label text-xs font-bold hover:opacity-90"
+              >
+                Fill Evaluator Test Account (demo@dawacheck.app)
+              </button>
+              <p class="text-center font-body text-xs text-slate-600 dark:text-slate-400">
+                New to DawaCheck?
+                <a
+                  href="/register"
+                  data-route="/register"
+                  class="font-bold text-teal-700 dark:text-teal-300 underline"
+                  >Create an account</a
+                >
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: REGISTER (/register) -->
+        <section id="view-register" class="view-section hidden max-w-md w-full mx-auto py-4">
+          <div
+            class="rounded-2xl bg-white/95 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-8 flex flex-col gap-5"
+          >
+            <div>
+              <h1 class="font-headline font-extrabold text-2xl text-slate-900 dark:text-white">
+                Create your account
+              </h1>
+              <p class="font-body text-sm text-slate-600 dark:text-slate-300 mt-1">
+                Keep your household medicine strips organized and private.
+              </p>
+            </div>
+
+            <form id="register-form" class="flex flex-col gap-4">
+              <div class="flex flex-col gap-1.5">
+                <label
+                  for="register-name"
+                  class="font-label text-xs font-bold text-slate-700 dark:text-slate-200"
+                  >Full name</label
+                >
+                <input
+                  id="register-name"
+                  type="text"
+                  required
+                  minlength="2"
+                  maxlength="80"
+                  placeholder="Ayesha Khan"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label
+                  for="register-email"
+                  class="font-label text-xs font-bold text-slate-700 dark:text-slate-200"
+                  >Email address</label
+                >
+                <input
+                  id="register-email"
+                  type="email"
+                  required
+                  autocomplete="email"
+                  placeholder="you@example.com"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label
+                  for="register-password"
+                  class="font-label text-xs font-bold text-slate-700 dark:text-slate-200"
+                  >Password (min 8 characters)</label
+                >
+                <input
+                  id="register-password"
+                  type="password"
+                  required
+                  minlength="8"
+                  autocomplete="new-password"
+                  placeholder="At least 8 characters"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label
+                  for="register-language"
+                  class="font-label text-xs font-bold text-slate-700 dark:text-slate-200"
+                  >Preferred AI Explanation Language</label
+                >
+                <select
+                  id="register-language"
+                  class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm"
+                >
+                  <option value="en">English (Plain-spoken)</option>
+                  <option value="ur">Urdu + English (Roman Urdu)</option>
+                </select>
+              </div>
+              <button
+                id="btn-register-submit"
+                type="submit"
+                class="w-full py-3 rounded-full bg-gradient-to-r from-teal-700 to-emerald-600 text-white font-label text-sm font-bold hover:opacity-95 disabled:opacity-60"
+              >
+                Create Account
+              </button>
+            </form>
+
+            <p class="text-center font-body text-xs text-slate-600 dark:text-slate-400">
+              Already have an account?
+              <a
+                href="/login"
+                data-route="/login"
+                class="font-bold text-teal-700 dark:text-teal-300 underline"
+                >Log in</a
+              >
+            </p>
+          </div>
+        </section>
+
+        <!-- VIEW 4: SCAN STRIP & REPORT (/scan & /scans/:id) -->
+        <section id="view-scan" class="view-section hidden flex flex-col gap-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+            <!-- Left Column: Scanner Dropzone + Context + Samples -->
+            <div class="lg:col-span-5 flex flex-col gap-4">
+              <div class="flex flex-col gap-1.5">
+                <h1
+                  class="font-display font-extrabold text-2xl sm:text-3xl leading-tight text-slate-900 dark:text-white"
+                >
+                  Check a medicine strip
+                </h1>
+                <p class="font-body text-sm text-slate-600 dark:text-slate-300">
+                  Upload or photograph the back of a blister pack (JPG, PNG, WebP, max 5 MB). Images are
+                  compressed to 1280 px before upload.
+                </p>
+              </div>
+
+              <!-- Context inputs for Step 1 & Step 3 -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="flex flex-col gap-1">
+                  <label
+                    for="scan-family-member"
+                    class="font-label text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+                    >For whom</label
+                  >
+                  <select
+                    id="scan-family-member"
+                    class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-bold"
+                  >
+                    <option value="Self">Self</option>
+                    <option value="Mother">Mother</option>
+                    <option value="Father">Father</option>
+                    <option value="Child">Child</option>
+                    <option value="Family">Other Family Member</option>
+                  </select>
+                </div>
+                <div class="flex flex-col gap-1">
+                  <label
+                    for="scan-user-notes"
+                    class="font-label text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+                    >Optional note</label
+                  >
+                  <input
+                    id="scan-user-notes"
+                    type="text"
+                    maxlength="200"
+                    placeholder="e.g. Check expiry stamp"
+                    class="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs"
+                  />
+                </div>
+              </div>
+
+              <!-- Viewfinder Dropzone -->
+              <div
+                id="dropzone"
+                tabindex="0"
+                class="relative rounded-2xl bg-white/90 dark:bg-slate-900/80 backdrop-blur-sm border border-slate-200/90 dark:border-slate-700/80 shadow-lg p-5 flex flex-col items-center text-center gap-4 transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600"
+              >
+                <span class="vf-bracket vf-tl" aria-hidden="true"></span>
+                <span class="vf-bracket vf-tr" aria-hidden="true"></span>
+                <span class="vf-bracket vf-bl" aria-hidden="true"></span>
+                <span class="vf-bracket vf-br" aria-hidden="true"></span>
+
+                <div id="dropzone-preview-wrap" class="hidden w-full">
+                  <div
+                    class="relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-950/5 dark:bg-slate-950/60"
+                  >
+                    <img
+                      id="dropzone-preview-img"
+                      src=""
+                      alt="Selected medicine strip preview"
+                      class="w-full h-44 object-contain"
+                    />
+                    <div
+                      id="scan-overlay"
+                      class="hidden absolute inset-0 bg-slate-950/60 backdrop-blur-[1px] scan-grid-overlay flex flex-col justify-between p-3"
+                    >
+                      <div class="laser-beam" aria-hidden="true"></div>
+                      <div class="flex items-center justify-between">
+                        <span
+                          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/85 border border-teal-400/40 text-teal-300 font-mono text-[11px] font-semibold"
+                        >
+                          <span class="w-2 h-2 rounded-full bg-teal-400 animate-ping"></span>
+                          AI PIPELINE RUNNING
+                        </span>
+                      </div>
+                      <div
+                        class="rounded-lg bg-slate-900/90 border border-teal-500/35 px-3 py-2 text-left flex flex-col gap-1.5"
+                      >
+                        <div id="scan-status-text" class="font-label text-xs font-bold text-white">
+                          Validating &amp; preparing photo...
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5 text-[11px] font-body text-slate-300">
+                          <div class="flex items-center gap-1">
+                            <span
+                              id="step-1-icon"
+                              class="material-symbols-outlined text-sm text-teal-400"
+                              aria-hidden="true"
+                              >pending</span
+                            ><span>Extract</span>
+                          </div>
+                          <div class="flex items-center gap-1">
+                            <span
+                              id="step-2-icon"
+                              class="material-symbols-outlined text-sm text-slate-400"
+                              aria-hidden="true"
+                              >radio_button_unchecked</span
+                            ><span>Verify</span>
+                          </div>
+                          <div class="flex items-center gap-1">
+                            <span
+                              id="step-3-icon"
+                              class="material-symbols-outlined text-sm text-slate-400"
+                              aria-hidden="true"
+                              >radio_button_unchecked</span
+                            ><span>Cabinet Check</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      id="btn-clear-preview"
+                      type="button"
+                      title="Clear photo"
+                      class="absolute top-2 right-2 w-8 h-8 rounded-full bg-slate-900/75 text-white inline-flex items-center justify-center hover:bg-slate-900"
+                    >
+                      <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
+                    </button>
                   </div>
-                  <div class="rounded-lg bg-slate-900/90 border border-teal-500/35 px-3 py-2 text-left flex flex-col gap-1.5">
-                    <div id="scan-status-text" class="font-label text-xs font-bold text-white">Reading medicine name and composition...</div>
-                    <div class="grid grid-cols-3 gap-1.5 text-[11px] font-body text-slate-300">
-                      <div class="flex items-center gap-1">
-                        <span id="step-1-icon" class="material-symbols-outlined text-sm text-teal-400" aria-hidden="true">pending</span>
-                        <span class="truncate">Name</span>
+                </div>
+
+                <div
+                  id="dropzone-empty-icon"
+                  class="w-14 h-14 rounded-2xl bg-teal-500/10 border border-teal-500/25 flex items-center justify-center text-teal-700 dark:text-teal-300"
+                >
+                  <span class="material-symbols-outlined text-3xl" aria-hidden="true">qr_code_scanner</span>
+                </div>
+
+                <div class="flex flex-col gap-1">
+                  <h2 class="font-headline font-bold text-base text-slate-900 dark:text-white">
+                    Upload or photograph strip
+                  </h2>
+                  <p class="font-body text-xs text-slate-500 dark:text-slate-400">
+                    Drag &amp; drop, paste (Ctrl+V), or use your camera
+                  </p>
+                </div>
+
+                <input
+                  id="strip-file-input"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  class="hidden"
+                />
+                <input
+                  id="strip-camera-fallback-input"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  capture="environment"
+                  class="hidden"
+                />
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full">
+                  <button
+                    id="btn-take-photo"
+                    type="button"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-teal-700 to-emerald-600 text-white font-label text-xs sm:text-sm font-bold shadow-md shadow-teal-700/20"
+                  >
+                    <span class="material-symbols-outlined text-base" aria-hidden="true">photo_camera</span>
+                    <span>Take Strip Photo</span>
+                  </button>
+                  <button
+                    id="btn-upload-photo"
+                    type="button"
+                    class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-teal-500 font-label text-xs sm:text-sm font-bold"
+                  >
+                    <span class="material-symbols-outlined text-base" aria-hidden="true">upload_file</span>
+                    <span>Upload Image</span>
+                  </button>
+                </div>
+
+                <button
+                  id="btn-reanalyze"
+                  type="button"
+                  class="hidden inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-200 border border-sky-200 dark:border-sky-800 font-label text-xs font-bold"
+                >
+                  <span class="material-symbols-outlined text-base" aria-hidden="true">refresh</span>
+                  <span>Re-analyze Selected Photo</span>
+                </button>
+              </div>
+
+              <!-- Sample Strip Selector -->
+              <div class="flex flex-col gap-2">
+                <span
+                  class="font-label text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400"
+                  >Or run a sample strip through the pipeline</span
+                >
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    data-sample="augmentin"
+                    class="sample-trigger text-left p-3 rounded-xl bg-white/90 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700 hover:border-teal-500 transition-all"
+                  >
+                    <div class="font-title text-xs font-bold text-slate-900 dark:text-white">
+                      Augmentin 625
+                    </div>
+                    <div class="font-body text-[11px] text-emerald-700 dark:text-emerald-300">
+                      Authentic · Valid
+                    </div>
+                  </button>
+                  <button
+                    type="button"
+                    data-sample="pand"
+                    class="sample-trigger text-left p-3 rounded-xl bg-white/90 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700 hover:border-teal-500 transition-all"
+                  >
+                    <div class="font-title text-xs font-bold text-slate-900 dark:text-white">
+                      Pan-D Capsule
+                    </div>
+                    <div class="font-body text-[11px] text-sky-700 dark:text-sky-300">Antacid · Valid</div>
+                  </button>
+                  <button
+                    type="button"
+                    data-sample="dolo650"
+                    class="sample-trigger text-left p-3 rounded-xl bg-white/90 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-700 hover:border-teal-500 transition-all"
+                  >
+                    <div class="font-title text-xs font-bold text-slate-900 dark:text-white">Dolo 650</div>
+                    <div class="font-body text-[11px] text-rose-700 dark:text-rose-300">Expired Alert</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: 4-Pillar Report + Cabinet Alert + Feedback -->
+            <div
+              id="report-panel"
+              class="lg:col-span-7 rounded-2xl bg-white/95 dark:bg-slate-900/85 backdrop-blur-sm border border-slate-200/90 dark:border-slate-700/80 shadow-xl p-5 sm:p-6 flex flex-col gap-5"
+            >
+              <div id="report-empty-state" class="py-14 px-4 flex flex-col items-center text-center gap-3">
+                <div
+                  class="w-14 h-14 rounded-2xl bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20 flex items-center justify-center"
+                >
+                  <span class="material-symbols-outlined text-3xl" aria-hidden="true">verified_user</span>
+                </div>
+                <h2 class="font-headline font-bold text-xl text-slate-900 dark:text-white">
+                  Ready to verify a medicine strip
+                </h2>
+                <p class="font-body text-sm text-slate-600 dark:text-slate-300 max-w-md">
+                  Capture a strip photo, upload an image, or pick a sample strip on the left. Your verified
+                  report will be saved automatically to your scan history.
+                </p>
+              </div>
+
+              <div id="report-content" class="hidden flex flex-col gap-4">
+                <!-- Low confidence / retake banner -->
+                <div
+                  id="report-retake-banner"
+                  class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 px-4 py-3 flex items-start gap-2.5 text-amber-900 dark:text-amber-200"
+                >
+                  <span
+                    class="material-symbols-outlined text-amber-600 dark:text-amber-400 shrink-0"
+                    aria-hidden="true"
+                    >photo_camera</span
+                  >
+                  <div class="text-xs sm:text-sm">
+                    <strong>Low confidence or unclear photo:</strong> Confidence is below 60% or the image
+                    does not clearly show a medicine strip. Please retake in bright light with the batch and
+                    EXP stamp centered.
+                  </div>
+                </div>
+
+                <!-- Cabinet Cross-Check Warning (Level 3 History-Aware AI) -->
+                <div
+                  id="report-cabinet-banner"
+                  class="hidden rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 px-4 py-3 flex flex-col gap-1.5 text-amber-950 dark:text-amber-100"
+                >
+                  <div
+                    class="flex items-center gap-2 font-label text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300"
+                  >
+                    <span class="material-symbols-outlined text-base" aria-hidden="true"
+                      >medication_liquid</span
+                    >
+                    <span>Medicine Cabinet Safety Cross-Check</span>
+                  </div>
+                  <ul
+                    id="report-cabinet-alerts"
+                    class="list-disc pl-5 text-xs sm:text-sm flex flex-col gap-0.5"
+                  ></ul>
+                  <p id="report-cabinet-advice" class="text-xs text-amber-800 dark:text-amber-200"></p>
+                </div>
+
+                <!-- Identity Header & Confidence Meter -->
+                <div class="flex flex-col gap-3 pb-4 border-b border-slate-200/80 dark:border-slate-800">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5">
+                      <img
+                        id="result-image"
+                        src="/assets/logo.png"
+                        alt="Scanned medicine strip preview"
+                        class="w-20 h-16 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100 dark:bg-slate-800"
+                      />
+                      <div class="flex flex-col gap-1 min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <h2
+                            id="result-name"
+                            class="font-headline font-extrabold text-xl text-slate-900 dark:text-white"
+                          ></h2>
+                          <span
+                            id="result-auth-badge"
+                            role="status"
+                            class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label text-xs font-bold"
+                          >
+                            <span
+                              id="result-auth-badge-icon"
+                              class="material-symbols-outlined text-sm"
+                              aria-hidden="true"
+                              >verified</span
+                            >
+                            <span id="result-auth-badge-text"></span>
+                          </span>
+                        </div>
+                        <p
+                          id="result-composition"
+                          class="font-body text-xs sm:text-sm text-slate-600 dark:text-slate-300"
+                        ></p>
+                        <span
+                          id="result-batch"
+                          class="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 tabular-nums"
+                        ></span>
                       </div>
-                      <div class="flex items-center gap-1">
-                        <span id="step-2-icon" class="material-symbols-outlined text-sm text-slate-400" aria-hidden="true">radio_button_unchecked</span>
-                        <span class="truncate">Batch &amp; Auth</span>
-                      </div>
-                      <div class="flex items-center gap-1">
-                        <span id="step-3-icon" class="material-symbols-outlined text-sm text-slate-400" aria-hidden="true">radio_button_unchecked</span>
-                        <span class="truncate">EXP &amp; Dose</span>
-                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    class="rounded-xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 px-3.5 py-2 flex flex-col gap-1.5"
+                  >
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <span class="font-label font-bold text-slate-700 dark:text-slate-200"
+                        >Authenticity Confidence Meter</span
+                      >
+                      <span id="result-confidence-value" class="font-mono font-bold tabular-nums"></span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                      <div
+                        id="result-confidence-bar"
+                        class="h-full rounded-full transition-all duration-500"
+                        style="width: 0%"
+                      ></div>
                     </div>
                   </div>
                 </div>
 
-                <button id="btn-clear-preview" type="button" title="Clear photo" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-slate-900/75 text-white inline-flex items-center justify-center hover:bg-slate-900 transition-colors">
-                  <span class="material-symbols-outlined text-base" aria-hidden="true">close</span>
-                </button>
+                <!-- 4 Core Pharmacist Pillars -->
+                <div id="result-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
+                  <article
+                    style="--reveal-delay: 0ms"
+                    class="report-card reveal-card flex flex-col gap-2.5 p-4 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/70"
+                  >
+                    <header class="flex items-center justify-between gap-2">
+                      <h3 class="font-headline font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                        1. What it is for
+                      </h3>
+                      <span
+                        id="result-category"
+                        class="px-2.5 py-0.5 rounded-full bg-teal-500/10 text-teal-700 dark:text-teal-300 font-label text-xs font-bold"
+                      ></span>
+                    </header>
+                    <p
+                      id="result-purpose"
+                      class="font-body text-sm leading-relaxed text-slate-600 dark:text-slate-300"
+                    ></p>
+                  </article>
+
+                  <article
+                    style="--reveal-delay: 60ms"
+                    class="report-card reveal-card flex flex-col gap-2.5 p-4 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/70"
+                  >
+                    <header class="flex items-center justify-between gap-2">
+                      <h3 class="font-headline font-bold text-sm sm:text-base text-slate-900 dark:text-white">
+                        2. Real or fake
+                      </h3>
+                      <span
+                        id="result-auth-pill"
+                        class="font-label text-xs font-bold px-2.5 py-0.5 rounded-full"
+                      ></span>
+                    </header>
+                    <p
+                      id="result-auth-detail"
+                      class="font-body text-sm leading-relaxed text-slate-600 dark:text-slate-300"
+                    ></p>
+                    <ul
+                      id="result-auth-indicators"
+                      class="flex flex-col gap-1 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4"
+                    ></ul>
+                  </article>
+
+                  <article
+                    style="--reveal-delay: 120ms"
+                    class="report-card reveal-card flex flex-col justify-between gap-2.5 p-4 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/70"
+                  >
+                    <div class="flex flex-col gap-2">
+                      <header class="flex items-center justify-between gap-2">
+                        <h3
+                          class="font-headline font-bold text-sm sm:text-base text-slate-900 dark:text-white"
+                        >
+                          3. Expiry status
+                        </h3>
+                        <span
+                          id="result-expiry-pill"
+                          class="font-label text-xs font-bold px-2.5 py-0.5 rounded-full"
+                        ></span>
+                      </header>
+                      <p
+                        id="result-expiry-date"
+                        class="font-mono text-sm font-semibold text-slate-900 dark:text-white tabular-nums"
+                      ></p>
+                      <p
+                        id="result-expiry-note"
+                        class="font-body text-sm leading-relaxed text-slate-600 dark:text-slate-300"
+                      ></p>
+                    </div>
+                    <div
+                      class="pt-2 border-t border-slate-200/80 dark:border-slate-700/60 flex flex-col gap-1"
+                    >
+                      <div
+                        class="flex items-center justify-between text-[11px] font-label font-bold text-slate-500 dark:text-slate-400"
+                      >
+                        <span>Shelf-life remaining</span>
+                        <span id="result-expiry-shelf-label" class="font-mono tabular-nums"></span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                        <div
+                          id="result-expiry-bar"
+                          class="h-full rounded-full transition-all duration-500"
+                          style="width: 0%"
+                        ></div>
+                      </div>
+                    </div>
+                  </article>
+
+                  <article
+                    style="--reveal-delay: 180ms"
+                    class="report-card reveal-card flex flex-col justify-between gap-2.5 p-4 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/70"
+                  >
+                    <div class="flex flex-col gap-2">
+                      <header class="flex items-center justify-between gap-2">
+                        <h3
+                          class="font-headline font-bold text-sm sm:text-base text-slate-900 dark:text-white"
+                        >
+                          4. Recommended dose
+                        </h3>
+                        <span
+                          id="result-dose-population"
+                          class="px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 font-label text-xs font-bold"
+                        ></span>
+                      </header>
+                      <div id="result-dose-tags" class="flex flex-wrap items-center gap-1.5"></div>
+                      <p
+                        id="result-dose-detail"
+                        class="font-body text-sm leading-relaxed text-slate-800 dark:text-slate-100"
+                      ></p>
+                    </div>
+                    <footer
+                      class="pt-2 border-t border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-2"
+                    >
+                      <span
+                        id="result-dose-max"
+                        class="font-mono text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums"
+                      ></span>
+                      <span
+                        id="result-dose-warning"
+                        class="font-label text-xs font-bold text-amber-700 dark:text-amber-300"
+                      ></span>
+                    </footer>
+                  </article>
+                </div>
+
+                <!-- Disclaimer + Add to Cabinet Action -->
+                <div
+                  class="rounded-xl bg-sky-50/90 dark:bg-sky-950/50 border border-sky-200/80 dark:border-sky-800/60 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                >
+                  <p id="result-disclaimer" class="font-body text-xs text-sky-950 dark:text-sky-100"></p>
+                  <button
+                    type="button"
+                    id="btn-add-to-cabinet"
+                    class="shrink-0 self-start sm:self-center px-4 py-2 rounded-full bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 font-label text-xs font-bold hover:opacity-90"
+                  >
+                    + Save to Cabinet
+                  </button>
+                </div>
+
+                <!-- Accuracy Feedback ("Was this correct?") -->
+                <div
+                  class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 px-4 py-3 flex flex-col gap-2.5"
+                >
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-label text-xs font-bold text-slate-700 dark:text-slate-200"
+                      >Was this AI verification accurate?</span
+                    >
+                    <div class="flex items-center gap-2">
+                      <button
+                        type="button"
+                        id="btn-fb-yes"
+                        class="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 font-label text-xs font-bold hover:bg-emerald-50"
+                      >
+                        <span class="material-symbols-outlined text-sm" aria-hidden="true">thumb_up</span>
+                        <span>Yes, accurate</span>
+                      </button>
+                      <button
+                        type="button"
+                        id="btn-fb-no"
+                        class="inline-flex items-center gap-1 px-3 py-1 rounded-full border border-rose-300 dark:border-rose-700 bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-300 font-label text-xs font-bold hover:bg-rose-50"
+                      >
+                        <span class="material-symbols-outlined text-sm" aria-hidden="true">thumb_down</span>
+                        <span>Needs correction</span>
+                      </button>
+                    </div>
+                  </div>
+                  <div id="feedback-comment-row" class="hidden flex flex-col sm:flex-row gap-2">
+                    <input
+                      id="feedback-comment-input"
+                      type="text"
+                      maxlength="350"
+                      placeholder="Optional note (e.g. EXP date misread or brand typo)"
+                      class="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs"
+                    />
+                    <button
+                      type="button"
+                      id="btn-fb-save-comment"
+                      class="px-3.5 py-1.5 rounded-lg bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 font-label text-xs font-bold"
+                    >
+                      Submit Note
+                    </button>
+                  </div>
+                  <p
+                    id="feedback-status-text"
+                    class="hidden font-body text-xs text-teal-700 dark:text-teal-300"
+                  ></p>
+                </div>
               </div>
             </div>
-
-            <!-- Empty Scanner Icon Badge -->
-            <div id="dropzone-empty-icon" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-teal-500/15 to-sky-500/15 dark:from-teal-400/20 dark:to-sky-400/15 border border-teal-500/25 flex items-center justify-center text-teal-700 dark:text-teal-300 shadow-inner">
-              <!-- Custom AI Strip Scanner SVG -->
-              <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 7V5a1 1 0 0 1 1-1h2" />
-                <path d="M17 4h2a1 1 0 0 1 1 1v2" />
-                <path d="M20 17v2a1 1 0 0 1-1 1h-2" />
-                <path d="M7 20H5a1 1 0 0 1-1-1v-2" />
-                <rect x="7" y="8" width="10" height="8" rx="2" />
-                <path d="M3 12h18" />
-              </svg>
-            </div>
-
-            <div class="flex flex-col gap-1">
-              <h2 class="font-headline font-bold text-lg text-slate-900 dark:text-white">Upload or photograph medicine strip</h2>
-              <p class="font-body text-xs sm:text-sm text-slate-500 dark:text-slate-400 text-pretty">
-                Drag &amp; drop, paste (Ctrl+V), or capture a crisp photo showing the medicine name, batch code, and expiry stamp.
-              </p>
-            </div>
-
-            <input id="strip-file-input" type="file" accept="image/*" class="hidden">
-            <input id="strip-camera-fallback-input" type="file" accept="image/*" capture="environment" class="hidden">
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full pt-1">
-              <button id="btn-take-photo" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-teal-700 to-emerald-600 hover:from-teal-800 hover:to-emerald-700 text-white font-label text-sm font-bold shadow-md shadow-teal-700/20 transition-all active:scale-[0.98]">
-                <span class="w-6 h-6 rounded-full bg-white/15 inline-flex items-center justify-center">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
-                    <circle cx="12" cy="13" r="3" />
-                  </svg>
-                </span>
-                <span>Take Strip Photo</span>
-              </button>
-
-              <button id="btn-upload-photo" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-full bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 hover:border-teal-500 dark:hover:border-teal-400 font-label text-sm font-bold shadow-xs transition-all active:scale-[0.98]">
-                <span class="w-6 h-6 rounded-full bg-teal-500/10 text-teal-700 dark:text-teal-300 inline-flex items-center justify-center">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                    <polyline points="17 8 12 3 7 8" />
-                    <line x1="12" y1="3" x2="12" y2="15" />
-                  </svg>
-                </span>
-                <span>Upload Image</span>
-              </button>
-            </div>
-
-            <button id="btn-reanalyze" type="button" class="hidden inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-200 border border-sky-200 dark:border-sky-800 font-label text-xs font-bold hover:opacity-90 transition-opacity">
-              <span class="material-symbols-outlined text-base" aria-hidden="true">refresh</span>
-              <span>Re-analyze Selected Photo</span>
-            </button>
           </div>
+        </section>
 
-          <!-- Rich Interactive Sample Medicine Cards -->
-          <div class="flex flex-col gap-2.5">
-            <span class="font-label text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Or test with a sample medicine strip</span>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div role="button" tabindex="0" data-sample="augmentin" class="sample-trigger group flex flex-col gap-2 p-3.5 rounded-xl bg-white/90 dark:bg-slate-900/75 border border-slate-200/90 dark:border-slate-700/80 shadow-xs hover:shadow-md hover:border-teal-500 dark:hover:border-teal-400 cursor-pointer transition-all">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="w-8 h-8 rounded-lg bg-teal-500/10 text-teal-700 dark:text-teal-300 inline-flex items-center justify-center">
-                    <!-- Tablet Pill Icon -->
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" />
-                      <path d="m8.5 8.5 7 7" />
-                    </svg>
-                  </span>
-                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-label text-[11px] font-bold">Antibiotic</span>
-                </div>
-                <div>
-                  <h3 class="font-title text-sm font-bold text-slate-900 dark:text-white group-hover:text-teal-700 dark:group-hover:text-teal-300 transition-colors">Augmentin 625 Duo</h3>
-                  <p class="font-body text-xs text-slate-500 dark:text-slate-400">625 mg · Authentic Sample</p>
-                </div>
-              </div>
-
-              <div role="button" tabindex="0" data-sample="pand" class="sample-trigger group flex flex-col gap-2 p-3.5 rounded-xl bg-white/90 dark:bg-slate-900/75 border border-slate-200/90 dark:border-slate-700/80 shadow-xs hover:shadow-md hover:border-teal-500 dark:hover:border-teal-400 cursor-pointer transition-all">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-300 inline-flex items-center justify-center">
-                    <!-- Capsule Icon -->
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)" />
-                      <path d="M9.7 8.7 14.3 15.3" />
-                    </svg>
-                  </span>
-                  <span class="px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 font-label text-[11px] font-bold">Antacid</span>
-                </div>
-                <div>
-                  <h3 class="font-title text-sm font-bold text-slate-900 dark:text-white group-hover:text-teal-700 dark:group-hover:text-teal-300 transition-colors">Pan-D Capsule</h3>
-                  <p class="font-body text-xs text-slate-500 dark:text-slate-400">Gastro · Authentic Sample</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Column: Rich 4-Pillar AI Pharmacist Verification Report -->
-        <div id="report-panel" class="lg:col-span-7 rounded-2xl bg-white/95 dark:bg-slate-900/85 backdrop-blur-sm border border-slate-200/90 dark:border-slate-700/80 shadow-xl shadow-slate-900/5 dark:shadow-black/35 p-5 sm:p-6 flex flex-col gap-5">
-          <!-- Ready-to-Scan Placeholder (shown when no active scan and Admin history is locked) -->
-          <div id="report-empty-state" class="py-12 px-4 flex flex-col items-center text-center gap-4">
-            <div class="w-16 h-16 rounded-2xl bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20 flex items-center justify-center">
-              <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
-                <path d="M9 12h6" />
-                <path d="M12 9v6" />
-              </svg>
-            </div>
-            <div class="flex flex-col gap-1.5 max-w-md">
-              <h2 class="font-headline font-bold text-xl text-slate-900 dark:text-white">Ready to verify a medicine strip</h2>
+        <!-- VIEW 5: FAMILY MEDICINE CABINET CRUD (/cabinet) -->
+        <section id="view-cabinet" class="view-section hidden flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white">
+                Family Medicine Cabinet
+              </h1>
               <p class="font-body text-sm text-slate-600 dark:text-slate-300">
-                Take a photo, upload an image, or select a sample strip on the left to view its purpose, authenticity indicators, expiry status, and recommended dose.
+                Manage household medicines, family member assignments, schedules, and dose logs.
               </p>
             </div>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-label text-xs font-bold text-slate-600 dark:text-slate-300">
-              <span class="material-symbols-outlined text-sm" aria-hidden="true">lock</span>
-              <span>Saved Recent Checks prescription details require Admin PIN</span>
-            </span>
-          </div>
-
-          <div id="report-content" class="hidden flex flex-col gap-5">
-          <!-- Medicine Identity Header & Authenticity Confidence Meter -->
-          <div class="flex flex-col gap-4 pb-5 border-b border-slate-200/80 dark:border-slate-800">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div class="flex items-center gap-4">
-                <img id="result-image" src="/assets/logo.png" alt="Scanned medicine strip preview" class="w-24 h-20 rounded-xl object-cover border border-slate-200 dark:border-slate-700 shrink-0 bg-slate-100 dark:bg-slate-800 shadow-xs">
-                <div class="flex flex-col gap-1">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <h2 id="result-name" class="font-headline font-extrabold text-xl sm:text-2xl text-slate-900 dark:text-white">Augmentin 625 Duo</h2>
-                    <span id="result-auth-badge" role="status" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-xs font-bold">
-                      <span id="result-auth-badge-icon" class="material-symbols-outlined text-sm" aria-hidden="true">verified</span>
-                      <span id="result-auth-badge-text">Authentic Strip</span>
-                    </span>
-                  </div>
-                  <p id="result-composition" class="font-body text-sm text-slate-600 dark:text-slate-300">Amoxicillin 500 mg + Clavulanic Acid 125 mg · GlaxoSmithKline</p>
-                  <span id="result-batch" class="font-mono text-xs font-semibold text-slate-700 dark:text-slate-300 tabular-nums">BATCH AX942B · MFG NOV 2025 · EXP OCT 2027</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Authenticity Confidence Meter -->
-            <div class="rounded-xl bg-slate-50/90 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/70 px-3.5 py-2.5 flex flex-col gap-1.5">
-              <div class="flex items-center justify-between gap-2 text-xs">
-                <span class="font-label font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                  <svg class="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
-                    <path d="m9 12 2 2 4-4" />
-                  </svg>
-                  <span id="result-confidence-label">Authenticity Confidence Meter</span>
-                </span>
-                <span id="result-confidence-value" class="font-mono font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">96% Visual Match</span>
-              </div>
-              <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                <div id="result-confidence-bar" class="h-full rounded-full bg-gradient-to-r from-teal-600 to-emerald-500 transition-all duration-500" style="width: 96%;"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- 4 Core Pharmacist Checks Grid (Staggered Reveal) -->
-          <div id="result-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
-            <!-- 1. What the medicine is for -->
-            <article style="--reveal-delay: 0ms" class="report-card reveal-card h-full flex flex-col gap-3 p-4 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/70 shadow-xs">
-              <header class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="w-8 h-8 rounded-lg bg-teal-500/10 text-teal-700 dark:text-teal-300 inline-flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M11 2a2 2 0 0 0-2 2v5H4a2 2 0 0 0-2 2v2c0 1.1.9 2 2 2h5v5c0 1.1.9 2 2 2h2a2 2 0 0 0 2-2v-5h5a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-5V4a2 2 0 0 0-2-2h-2z" />
-                    </svg>
-                  </span>
-                  <h3 class="font-headline font-bold text-base text-slate-900 dark:text-white">What it is for</h3>
-                </div>
-                <span id="result-category" class="px-2.5 py-0.5 rounded-full bg-teal-500/10 text-teal-700 dark:text-teal-300 font-label text-xs font-bold">Antibiotic</span>
-              </header>
-              <p id="result-purpose" class="font-body text-sm leading-relaxed text-slate-600 dark:text-slate-300 text-pretty">
-                Treats bacterial infections of the ear, sinus, throat, chest, skin, and urinary tract. Does not treat viral colds or flu.
-              </p>
-            </article>
-
-            <!-- 2. Real or Fake -->
-            <article style="--reveal-delay: 70ms" class="report-card reveal-card h-full flex flex-col gap-3 p-4 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/70 shadow-xs">
-              <header class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span id="result-auth-icon-wrap" class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 inline-flex items-center justify-center shrink-0">
-                    <span id="result-auth-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">verified_user</span>
-                  </span>
-                  <h3 class="font-headline font-bold text-base text-slate-900 dark:text-white">Real or fake</h3>
-                </div>
-                <span id="result-auth-pill" class="font-label text-xs font-bold text-on-success-container bg-success-container px-2.5 py-0.5 rounded-full">Verified Real</span>
-              </header>
-              <div class="flex flex-col gap-2">
-                <p id="result-auth-detail" class="font-body text-sm leading-relaxed text-slate-600 dark:text-slate-300 text-pretty">
-                  Batch AX942B, GS1 barcode print spacing, and manufacturer foil stamp match official pharmacy registry records.
-                </p>
-                <ul id="result-auth-indicators" class="flex flex-col gap-1 text-xs text-slate-600 dark:text-slate-300 list-disc pl-4"></ul>
-              </div>
-            </article>
-
-            <!-- 3. Expired or Not + Visual Shelf-Life Bar -->
-            <article style="--reveal-delay: 140ms" class="report-card reveal-card h-full flex flex-col justify-between gap-3 p-4 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/70 shadow-xs">
-              <div class="flex flex-col gap-2.5">
-                <header class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
-                    <span id="result-expiry-icon-wrap" class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 inline-flex items-center justify-center shrink-0">
-                      <span id="result-expiry-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">event_available</span>
-                    </span>
-                    <h3 class="font-headline font-bold text-base text-slate-900 dark:text-white">Expiry status</h3>
-                  </div>
-                  <span id="result-expiry-pill" class="font-label text-xs font-bold text-on-success-container bg-success-container px-2.5 py-0.5 rounded-full">Not Expired</span>
-                </header>
-                <p id="result-expiry-date" class="font-mono text-sm font-semibold text-slate-900 dark:text-white tabular-nums">EXP: OCT 2027 (10 months left)</p>
-                <p id="result-expiry-note" class="font-body text-sm leading-relaxed text-slate-600 dark:text-slate-300 text-pretty">
-                  Safe to use if blister foil is intact and stored below 25°C away from moisture.
-                </p>
-              </div>
-
-              <!-- Shelf-Life Progress Bar -->
-              <div class="pt-2 border-t border-slate-200/80 dark:border-slate-700/60 flex flex-col gap-1">
-                <div class="flex items-center justify-between text-[11px] font-label font-bold text-slate-500 dark:text-slate-400">
-                  <span>Shelf-life remaining</span>
-                  <span id="result-expiry-shelf-label" class="font-mono tabular-nums text-emerald-700 dark:text-emerald-300">Valid</span>
-                </div>
-                <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                  <div id="result-expiry-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width: 75%;"></div>
-                </div>
-              </div>
-            </article>
-
-            <!-- 4. Correct Dose + Visual Time-of-Day Pills -->
-            <article style="--reveal-delay: 210ms" class="report-card reveal-card h-full flex flex-col justify-between gap-3 p-4 rounded-xl bg-slate-50/80 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/70 shadow-xs">
-              <div class="flex flex-col gap-2.5">
-                <header class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-700 dark:text-sky-300 inline-flex items-center justify-center shrink-0">
-                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9" />
-                        <polyline points="12 7 12 12 15 14" />
-                      </svg>
-                    </span>
-                    <h3 class="font-headline font-bold text-base text-slate-900 dark:text-white">Correct dose</h3>
-                  </div>
-                  <span id="result-dose-population" class="px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 font-label text-xs font-bold">Adults</span>
-                </header>
-
-                <!-- Visual Time-of-Day / Meal Timing Pills -->
-                <div id="result-dose-tags" class="flex flex-wrap items-center gap-1.5"></div>
-
-                <p id="result-dose-detail" class="font-body text-sm leading-relaxed text-slate-800 dark:text-slate-100 text-pretty">
-                  Take 1 tablet every 12 hours at the start of a meal. Complete the full prescribed course.
-                </p>
-              </div>
-              <footer class="pt-2.5 border-t border-slate-200/80 dark:border-slate-700/60 flex items-center justify-between gap-2">
-                <span id="result-dose-max" class="font-mono text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums">MAX: 2 TABS / 24H</span>
-                <span id="result-dose-warning" class="font-label text-xs font-bold text-amber-700 dark:text-amber-300">Allergy check</span>
-              </footer>
-            </article>
-          </div>
-
-          <!-- Pharmacist Disclaimer Bar -->
-          <div class="rounded-xl bg-sky-50/90 dark:bg-sky-950/50 border border-sky-200/80 dark:border-sky-800/60 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-start sm:items-center gap-2.5">
-              <span class="material-symbols-outlined text-sky-700 dark:text-sky-300 shrink-0" aria-hidden="true">info</span>
-              <p id="result-disclaimer" class="font-body text-xs sm:text-sm text-sky-950 dark:text-sky-100">
-                AI Pharmacist guidance supports safe household use. Confirm prescription antibiotics with your doctor.
-              </p>
-            </div>
-            <button type="button" id="btn-save-cabinet" class="shrink-0 self-start sm:self-center px-3.5 py-1.5 rounded-full bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 font-label text-xs font-bold hover:opacity-90 disabled:opacity-60 transition-opacity">
-              Save to My Scans
+            <button
+              id="btn-open-add-cabinet"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-teal-700 to-emerald-600 text-white font-label text-xs sm:text-sm font-bold shadow-md"
+            >
+              <span class="material-symbols-outlined text-base" aria-hidden="true">add</span>
+              <span>Add Medicine</span>
             </button>
           </div>
+
+          <!-- Filters -->
+          <div
+            class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-white/85 dark:bg-slate-900/75 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800"
+          >
+            <input
+              id="cabinet-search"
+              type="search"
+              placeholder="Search medicine or ingredient..."
+              class="sm:col-span-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm"
+            />
+            <select
+              id="cabinet-status-filter"
+              class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+            >
+              <option value="all">All Statuses</option>
+              <option value="active">Active</option>
+              <option value="completed">Completed</option>
+              <option value="expired_disposed">Expired / Disposed</option>
+            </select>
+            <select
+              id="cabinet-member-filter"
+              class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+            >
+              <option value="all">All Family Members</option>
+              <option value="Self">Self</option>
+              <option value="Mother">Mother</option>
+              <option value="Father">Father</option>
+              <option value="Child">Child</option>
+              <option value="Family">Family</option>
+            </select>
           </div>
-        </div>
-      </section>
 
-      <!-- Visitor Local Scans Section (browser localStorage only) -->
-      <section id="visitor-checks-section" class="hidden flex flex-col gap-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <h2 class="font-headline font-bold text-xl text-slate-900 dark:text-white">Your recent scans</h2>
-            <span class="px-2.5 py-0.5 rounded-full bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20 font-label text-[11px] font-bold">This browser</span>
+          <!-- Loading / Empty / Grid -->
+          <div id="cabinet-loading" class="hidden py-10 text-center font-body text-sm text-slate-500">
+            Loading your Medicine Cabinet...
           </div>
-          <span id="visitor-checks-subtitle" class="font-label text-xs font-bold text-slate-500 dark:text-slate-400">0 local scans</span>
-        </div>
-
-        <div id="visitor-checks-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch"></div>
-      </section>
-
-      <!-- Recent Family Checks Section (Protected Admin History) -->
-      <section id="recent-checks" class="flex flex-col gap-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2.5">
-            <h2 class="font-headline font-bold text-xl text-slate-900 dark:text-white">Recent family medicine checks</h2>
-            <span id="admin-history-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-label text-[11px] font-bold">
-              <span class="material-symbols-outlined text-xs" aria-hidden="true">shield_lock</span>
-              <span>Protected</span>
-            </span>
+          <div
+            id="cabinet-empty"
+            class="hidden rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white/60 dark:bg-slate-900/50 p-10 text-center flex flex-col items-center gap-3"
+          >
+            <span class="material-symbols-outlined text-4xl text-slate-400" aria-hidden="true"
+              >medication</span
+            >
+            <h2 class="font-headline font-bold text-lg text-slate-800 dark:text-slate-200">
+              No medicines in your cabinet yet
+            </h2>
+            <p class="font-body text-sm text-slate-500 dark:text-slate-400 max-w-md">
+              Add a medicine manually or scan a strip so DawaCheck can cross-check for duplicate ingredients.
+            </p>
           </div>
-          <span id="recent-checks-subtitle" class="font-label text-xs font-bold text-slate-500 dark:text-slate-400">Showing 3 verified strips</span>
-        </div>
+          <div id="cabinet-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
 
-        <div id="recent-checks-lock-notice" class="hidden rounded-xl bg-amber-50/90 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-amber-900 dark:text-amber-200">
-          <div class="flex items-center gap-2 font-body text-xs sm:text-sm">
-            <span class="material-symbols-outlined text-base text-amber-600 dark:text-amber-400" aria-hidden="true">lock</span>
-            <span>Prescription details locked — Admin PIN required to view full scan or dosage instructions.</span>
+        <!-- VIEW 6: SCAN HISTORY (/history) -->
+        <section id="view-history" class="view-section hidden flex flex-col gap-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white">
+                Verification History
+              </h1>
+              <p class="font-body text-sm text-slate-600 dark:text-slate-300">
+                Search, filter, inspect, or remove your saved medicine strip scans.
+              </p>
+            </div>
+            <a
+              href="/scan"
+              data-route="/scan"
+              class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-teal-700 text-white font-label text-xs sm:text-sm font-bold"
+            >
+              <span class="material-symbols-outlined text-base" aria-hidden="true">qr_code_scanner</span>
+              <span>New Scan</span>
+            </a>
           </div>
-          <button id="btn-notice-unlock" type="button" class="px-3 py-1 rounded-full bg-amber-900 dark:bg-amber-400 text-white dark:text-slate-950 font-label text-xs font-bold hover:opacity-90">
-            Unlock Admin
-          </button>
+
+          <div
+            class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-white/85 dark:bg-slate-900/75 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800"
+          >
+            <input
+              id="history-search"
+              type="search"
+              placeholder="Search medicine, batch, composition..."
+              class="sm:col-span-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm"
+            />
+            <select
+              id="history-status-filter"
+              class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+            >
+              <option value="all">All Results</option>
+              <option value="authentic">Authentic</option>
+              <option value="suspicious">Suspicious</option>
+              <option value="fake">Suspected Fake</option>
+              <option value="uncertain">Needs Check</option>
+              <option value="expired">Expired</option>
+              <option value="expiring_soon">Expiring Soon</option>
+            </select>
+            <select
+              id="history-category-filter"
+              class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+            >
+              <option value="all">All Categories</option>
+              <option value="Antibiotic">Antibiotic</option>
+              <option value="Pain & Fever">Pain &amp; Fever</option>
+              <option value="Antacid & Gastro">Antacid &amp; Gastro</option>
+              <option value="Antihistamine">Antihistamine</option>
+              <option value="Medicine">Other Medicine</option>
+            </select>
+          </div>
+
+          <div id="history-loading" class="hidden py-10 text-center font-body text-sm text-slate-500">
+            Loading scan history...
+          </div>
+          <div
+            id="history-empty"
+            class="hidden rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-white/60 dark:bg-slate-900/50 p-10 text-center flex flex-col items-center gap-3"
+          >
+            <span class="material-symbols-outlined text-4xl text-slate-400" aria-hidden="true">history</span>
+            <h2 class="font-headline font-bold text-lg text-slate-800 dark:text-slate-200">No scans yet</h2>
+            <p class="font-body text-sm text-slate-500 dark:text-slate-400">
+              Your verified medicine strip reports will appear here.
+            </p>
+          </div>
+          <div id="history-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+          <!-- Pagination Controls -->
+          <div id="history-pagination" class="hidden flex items-center justify-between gap-3 pt-2">
+            <span
+              id="history-page-info"
+              class="font-label text-xs font-bold text-slate-600 dark:text-slate-300"
+              >Page 1 of 1</span
+            >
+            <div class="flex items-center gap-2">
+              <button
+                id="btn-history-prev"
+                type="button"
+                class="px-3.5 py-1.5 rounded-full border border-slate-300 dark:border-slate-700 font-label text-xs font-bold disabled:opacity-40"
+              >
+                Previous
+              </button>
+              <button
+                id="btn-history-next"
+                type="button"
+                class="px-3.5 py-1.5 rounded-full border border-slate-300 dark:border-slate-700 font-label text-xs font-bold disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 7: INSIGHTS DASHBOARD (/dashboard) -->
+        <section id="view-dashboard" class="view-section hidden flex flex-col gap-6">
+          <div>
+            <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white">
+              Safety Insights Dashboard
+            </h1>
+            <p class="font-body text-sm text-slate-600 dark:text-slate-300">
+              Track household scan trends, authenticity outcomes, expiry alerts, and AI accuracy.
+            </p>
+          </div>
+
+          <div id="dashboard-loading" class="hidden py-10 text-center font-body text-sm text-slate-500">
+            Loading dashboard insights...
+          </div>
+
+          <div id="dashboard-content" class="flex flex-col gap-6">
+            <!-- KPI Row -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div
+                class="p-4 rounded-2xl bg-white/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xs"
+              >
+                <span class="font-label text-xs font-bold text-slate-500 dark:text-slate-400"
+                  >Total Scans</span
+                >
+                <p
+                  id="stat-total-scans"
+                  class="font-headline font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white mt-1 tabular-nums"
+                >
+                  0
+                </p>
+              </div>
+              <div
+                class="p-4 rounded-2xl bg-white/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xs"
+              >
+                <span class="font-label text-xs font-bold text-slate-500 dark:text-slate-400"
+                  >Active Cabinet Items</span
+                >
+                <p
+                  id="stat-active-cabinet"
+                  class="font-headline font-extrabold text-2xl sm:text-3xl text-teal-700 dark:text-teal-300 mt-1 tabular-nums"
+                >
+                  0
+                </p>
+              </div>
+              <div
+                class="p-4 rounded-2xl bg-white/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xs"
+              >
+                <span class="font-label text-xs font-bold text-slate-500 dark:text-slate-400"
+                  >AI Scans Used Today</span
+                >
+                <p
+                  id="stat-ai-quota"
+                  class="font-headline font-extrabold text-2xl sm:text-3xl text-sky-700 dark:text-sky-300 mt-1 tabular-nums"
+                >
+                  0 / 20
+                </p>
+              </div>
+              <div
+                class="p-4 rounded-2xl bg-white/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xs"
+              >
+                <span class="font-label text-xs font-bold text-slate-500 dark:text-slate-400"
+                  >User-Verified Accuracy</span
+                >
+                <p
+                  id="stat-feedback-accuracy"
+                  class="font-headline font-extrabold text-2xl sm:text-3xl text-emerald-700 dark:text-emerald-300 mt-1 tabular-nums"
+                >
+                  —
+                </p>
+              </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div
+                class="p-5 rounded-2xl bg-white/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col gap-3"
+              >
+                <h2 class="font-headline font-bold text-base text-slate-900 dark:text-white">
+                  Authenticity Breakdown
+                </h2>
+                <div class="h-64 flex items-center justify-center">
+                  <canvas id="chart-authenticity"></canvas>
+                </div>
+              </div>
+              <div
+                class="p-5 rounded-2xl bg-white/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col gap-3"
+              >
+                <h2 class="font-headline font-bold text-base text-slate-900 dark:text-white">
+                  Last 7 Days Scan Activity
+                </h2>
+                <div class="h-64 flex items-center justify-center">
+                  <canvas id="chart-weekly"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Expiring Alerts -->
+            <div
+              class="p-5 rounded-2xl bg-white/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col gap-3"
+            >
+              <h2 class="font-headline font-bold text-base text-slate-900 dark:text-white">
+                Expiry &amp; Safety Alerts
+              </h2>
+              <div id="dashboard-expiry-alerts" class="flex flex-col gap-2"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 8: PROFILE & SETTINGS (/profile) -->
+        <section id="view-profile" class="view-section hidden max-w-2xl w-full mx-auto flex flex-col gap-6">
+          <div>
+            <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white">
+              Profile &amp; Preferences
+            </h1>
+            <p class="font-body text-sm text-slate-600 dark:text-slate-300">
+              Customize AI explanation language, expiry warnings, and view your daily usage.
+            </p>
+          </div>
+
+          <form
+            id="profile-form"
+            class="rounded-2xl bg-white/95 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 shadow-sm p-6 flex flex-col gap-4"
+          >
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="flex flex-col gap-1.5">
+                <label
+                  for="profile-name"
+                  class="font-label text-xs font-bold text-slate-700 dark:text-slate-200"
+                  >Full Name</label
+                >
+                <input
+                  id="profile-name"
+                  type="text"
+                  required
+                  minlength="2"
+                  maxlength="80"
+                  class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm"
+                />
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label
+                  for="profile-email"
+                  class="font-label text-xs font-bold text-slate-700 dark:text-slate-200"
+                  >Email (read-only)</label
+                >
+                <input
+                  id="profile-email"
+                  type="email"
+                  disabled
+                  class="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-800/50 px-3.5 py-2.5 text-sm text-slate-500"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="flex flex-col gap-1.5">
+                <label
+                  for="profile-language"
+                  class="font-label text-xs font-bold text-slate-700 dark:text-slate-200"
+                  >AI Guidance Language</label
+                >
+                <select
+                  id="profile-language"
+                  class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm"
+                >
+                  <option value="en">English (Plain-spoken)</option>
+                  <option value="ur">Urdu + English (Roman Urdu)</option>
+                </select>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <label
+                  for="profile-alert-days"
+                  class="font-label text-xs font-bold text-slate-700 dark:text-slate-200"
+                  >Expiring-Soon Warning Threshold (Days)</label
+                >
+                <select
+                  id="profile-alert-days"
+                  class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2.5 text-sm"
+                >
+                  <option value="30">30 days before expiry</option>
+                  <option value="60">60 days before expiry (Recommended)</option>
+                  <option value="90">90 days before expiry</option>
+                </select>
+              </div>
+            </div>
+
+            <div
+              class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 p-3.5 flex items-center justify-between text-xs"
+            >
+              <span class="font-label font-bold text-slate-700 dark:text-slate-200"
+                >Daily AI Vision Quota</span
+              >
+              <span id="profile-quota-detail" class="font-mono font-bold text-teal-700 dark:text-teal-300"
+                >0 / 20 scans used today</span
+              >
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-2">
+              <button
+                type="submit"
+                id="btn-profile-save"
+                class="px-5 py-2.5 rounded-full bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 font-label text-xs sm:text-sm font-bold hover:opacity-90"
+              >
+                Save Preferences
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- VIEW 9: PRIVACY & SAFETY POLICY (/privacy) -->
+        <section id="view-privacy" class="view-section hidden max-w-3xl w-full mx-auto flex flex-col gap-5">
+          <div
+            class="rounded-2xl bg-white/95 dark:bg-slate-900/85 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 flex flex-col gap-4"
+          >
+            <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 dark:text-white">
+              Privacy, Data Use &amp; Medical Safety
+            </h1>
+            <div
+              class="flex flex-col gap-3 font-body text-sm text-slate-600 dark:text-slate-300 leading-relaxed"
+            >
+              <p>
+                <strong>1. Not Medical Advice:</strong> DawaCheck provides informational medicine-strip
+                inspection (name, batch/expiry extraction, visual packaging cues, and standard dosing
+                summaries). It is <strong>not</strong> a substitute for a licensed pharmacist or physician.
+                Always consult a healthcare professional before taking or changing any medication.
+              </p>
+              <p>
+                <strong>2. What Data We Store:</strong> When you create an account, we store your name, email,
+                bcrypt-hashed password, language preference, Family Medicine Cabinet entries, scan results,
+                and optional accuracy feedback. Each user can access only their own records.
+              </p>
+              <p>
+                <strong>3. How Strip Photos Are Processed:</strong> Images are compressed in your browser (max
+                1280 px) and sent over HTTPS to our Node.js backend, which forwards only the strip photo and
+                active cabinet medicine names (never your email or password) to the configured AI Vision
+                provider.
+              </p>
+              <p>
+                <strong>4. Data Control:</strong> You can delete any scan or Medicine Cabinet record at any
+                time from History or Cabinet.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Footer -->
+      <footer
+        class="max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400"
+      >
+        <span>DawaCheck AI Pharmacist · Not medical advice · Keep medicines out of reach of children</span>
+        <div class="flex items-center gap-4">
+          <a href="/privacy" data-route="/privacy" class="hover:underline font-bold">Privacy &amp; Safety</a>
         </div>
-
-        <div id="recent-checks-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch"></div>
-      </section>
-
-      <!-- Safety Guide Footer Note -->
-      <footer id="safety-guide" class="pt-6 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-slate-500 dark:text-slate-400">
-        <p class="font-body text-xs sm:text-sm">DawaCheck verifies packaging batch codes, expiry stamps, visual authenticity indicators, and standard dosing guidelines.</p>
-        <span class="font-label text-xs font-bold text-slate-600 dark:text-slate-300">Always keep medicines out of reach of children</span>
       </footer>
-    </main>
 
-    <!-- Admin PIN Unlock Modal -->
-    <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
-      <form id="admin-pin-form" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl max-w-sm w-full p-6 flex flex-col gap-4 reveal-card">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-teal-600 dark:text-teal-400" aria-hidden="true">admin_panel_settings</span>
-            <h2 id="admin-modal-title" class="font-headline font-bold text-lg text-slate-900 dark:text-white">Admin Unlock</h2>
-          </div>
-          <button id="btn-close-admin" type="button" aria-label="Close admin modal" class="w-8 h-8 rounded-full inline-flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800">
-            <span class="material-symbols-outlined" aria-hidden="true">close</span>
-          </button>
-        </div>
+      <!-- Mobile Bottom Navigation Bar (360px friendly, authenticated only) -->
+      <nav
+        id="mobile-bottom-nav"
+        aria-label="Mobile navigation"
+        class="hidden md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-5 h-16"
+      >
+        <a
+          href="/scan"
+          data-route="/scan"
+          class="mobile-nav-link flex flex-col items-center justify-center gap-0.5 text-[10px] font-label font-bold text-slate-600 dark:text-slate-300"
+        >
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">qr_code_scanner</span>
+          <span>Scan</span>
+        </a>
+        <a
+          href="/cabinet"
+          data-route="/cabinet"
+          class="mobile-nav-link flex flex-col items-center justify-center gap-0.5 text-[10px] font-label font-bold text-slate-600 dark:text-slate-300"
+        >
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">medication</span>
+          <span>Cabinet</span>
+        </a>
+        <a
+          href="/history"
+          data-route="/history"
+          class="mobile-nav-link flex flex-col items-center justify-center gap-0.5 text-[10px] font-label font-bold text-slate-600 dark:text-slate-300"
+        >
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">history</span>
+          <span>History</span>
+        </a>
+        <a
+          href="/dashboard"
+          data-route="/dashboard"
+          class="mobile-nav-link flex flex-col items-center justify-center gap-0.5 text-[10px] font-label font-bold text-slate-600 dark:text-slate-300"
+        >
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">analytics</span>
+          <span>Insights</span>
+        </a>
+        <a
+          href="/profile"
+          data-route="/profile"
+          class="mobile-nav-link flex flex-col items-center justify-center gap-0.5 text-[10px] font-label font-bold text-slate-600 dark:text-slate-300"
+        >
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+          <span>Profile</span>
+        </a>
+      </nav>
 
-        <p class="font-body text-sm text-slate-600 dark:text-slate-300">
-          Enter the Admin PIN to manage or delete saved Family Checks history. Medicine scanning remains open to everyone.
-        </p>
-
-        <div class="flex flex-col gap-1.5">
-          <label for="admin-pin-input" class="font-label text-xs font-bold text-slate-700 dark:text-slate-200">Admin PIN</label>
-          <input id="admin-pin-input" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter PIN" required class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white px-3.5 py-2.5 font-mono text-sm focus:border-teal-600 focus:ring-teal-600">
-          <p id="admin-pin-error" class="hidden font-body text-xs text-rose-600 dark:text-rose-400"></p>
-        </div>
-
-        <div class="flex items-center justify-end gap-2">
-          <button id="btn-cancel-admin" type="button" class="px-4 py-2 rounded-full border border-slate-200 dark:border-slate-700 font-label text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500">
-            Cancel
-          </button>
-          <button type="submit" class="px-5 py-2 rounded-full bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 font-label text-xs font-bold hover:opacity-95">
-            Unlock
-          </button>
-        </div>
-      </form>
-    </div>
-
-    <!-- Live Camera Capture Modal -->
-    <div id="camera-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="camera-modal-title">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl max-w-lg w-full p-6 flex flex-col gap-4 reveal-card">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-teal-600 dark:text-teal-400" aria-hidden="true">photo_camera</span>
-            <h2 id="camera-modal-title" class="font-headline font-bold text-lg text-slate-900 dark:text-white">Capture medicine strip</h2>
-          </div>
-          <button id="btn-close-camera" type="button" aria-label="Close camera" class="w-8 h-8 rounded-full inline-flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800">
-            <span class="material-symbols-outlined" aria-hidden="true">close</span>
-          </button>
-        </div>
-
-        <p class="font-body text-sm text-slate-600 dark:text-slate-300">
-          Hold the back of the blister pack steady inside the viewfinder brackets so the batch code and expiry stamp are crisp.
-        </p>
-
-        <div class="relative rounded-xl overflow-hidden bg-black aspect-[4/3] flex items-center justify-center border border-slate-700">
-          <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
-          <canvas id="camera-canvas" class="hidden"></canvas>
-          <div class="pointer-events-none absolute inset-6 border-2 border-dashed border-teal-300/80 rounded-xl"></div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <button id="btn-switch-camera" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-label text-xs font-bold hover:border-teal-500">
-            <span class="material-symbols-outlined text-base" aria-hidden="true">cameraswitch</span>
-            <span>Flip Camera</span>
-          </button>
-
-          <div class="flex items-center gap-2">
-            <button id="btn-camera-use-file" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200 dark:border-slate-700 font-label text-xs font-bold text-slate-600 dark:text-slate-300 hover:border-teal-500">
-              <span class="material-symbols-outlined text-base" aria-hidden="true">upload_file</span>
-              <span>Choose File</span>
+      <!-- Cabinet Create/Edit Modal -->
+      <div
+        id="cabinet-modal"
+        class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cabinet-modal-title"
+      >
+        <form
+          id="cabinet-form"
+          class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl max-w-lg w-full p-6 flex flex-col gap-4 reveal-card"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <h2
+              id="cabinet-modal-title"
+              class="font-headline font-bold text-lg text-slate-900 dark:text-white"
+            >
+              Add Medicine to Cabinet
+            </h2>
+            <button
+              id="btn-close-cabinet-modal"
+              type="button"
+              aria-label="Close modal"
+              class="w-8 h-8 rounded-full inline-flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">close</span>
             </button>
-            <button id="btn-capture-frame" type="button" class="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-gradient-to-r from-teal-700 to-emerald-600 text-white font-label text-xs font-bold hover:opacity-95 shadow-md shadow-teal-700/25">
-              <span class="material-symbols-outlined text-base" aria-hidden="true">camera</span>
-              <span>Capture &amp; Verify</span>
+          </div>
+          <input id="cab-id" type="hidden" />
+          <input id="cab-linked-scan" type="hidden" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex flex-col gap-1 sm:col-span-2">
+              <label for="cab-name" class="font-label text-xs font-bold">Medicine Name *</label>
+              <input
+                id="cab-name"
+                type="text"
+                required
+                minlength="2"
+                maxlength="140"
+                class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+              />
+            </div>
+            <div class="flex flex-col gap-1 sm:col-span-2">
+              <label for="cab-composition" class="font-label text-xs font-bold">Generic Composition</label>
+              <input
+                id="cab-composition"
+                type="text"
+                maxlength="240"
+                placeholder="e.g. Paracetamol 650 mg"
+                class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+              />
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="cab-member" class="font-label text-xs font-bold">Family Member</label>
+              <select
+                id="cab-member"
+                class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+              >
+                <option value="Self">Self</option>
+                <option value="Mother">Mother</option>
+                <option value="Father">Father</option>
+                <option value="Child">Child</option>
+                <option value="Family">Family</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="cab-category" class="font-label text-xs font-bold">Category</label>
+              <input
+                id="cab-category"
+                type="text"
+                maxlength="60"
+                value="Medicine"
+                class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+              />
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="cab-exp" class="font-label text-xs font-bold">Expiry Date</label>
+              <input
+                id="cab-exp"
+                type="text"
+                maxlength="32"
+                placeholder="OCT 2027"
+                class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm font-mono"
+              />
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="cab-status" class="font-label text-xs font-bold">Status</label>
+              <select
+                id="cab-status"
+                class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+              >
+                <option value="active">Active</option>
+                <option value="completed">Completed</option>
+                <option value="expired_disposed">Expired / Disposed</option>
+              </select>
+            </div>
+            <div class="flex flex-col gap-1 sm:col-span-2">
+              <label for="cab-schedule" class="font-label text-xs font-bold">Dosage Schedule</label>
+              <input
+                id="cab-schedule"
+                type="text"
+                maxlength="300"
+                placeholder="1 tablet every 12 hours after meal"
+                class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+              />
+            </div>
+            <div class="flex flex-col gap-1 sm:col-span-2">
+              <label for="cab-notes" class="font-label text-xs font-bold">Notes</label>
+              <textarea
+                id="cab-notes"
+                rows="2"
+                maxlength="500"
+                class="rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm"
+              ></textarea>
+            </div>
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-2">
+            <button
+              id="btn-cancel-cabinet-modal"
+              type="button"
+              class="px-4 py-2 rounded-full border border-slate-200 dark:border-slate-700 font-label text-xs font-bold"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              id="btn-save-cabinet-modal"
+              class="px-5 py-2 rounded-full bg-teal-700 dark:bg-teal-500 text-white dark:text-slate-950 font-label text-xs font-bold"
+            >
+              Save Medicine
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Cabinet Detail Modal -->
+      <div
+        id="cabinet-detail-modal"
+        class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cab-detail-title"
+      >
+        <div
+          class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl max-w-md w-full p-6 flex flex-col gap-4 reveal-card"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <h2 id="cab-detail-title" class="font-headline font-bold text-lg text-slate-900 dark:text-white">
+              Medicine Details
+            </h2>
+            <button
+              id="btn-close-cab-detail"
+              type="button"
+              aria-label="Close detail"
+              class="w-8 h-8 rounded-full inline-flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <div
+            id="cab-detail-body"
+            class="flex flex-col gap-2 text-sm text-slate-700 dark:text-slate-300"
+          ></div>
+          <div
+            class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800"
+          >
+            <button
+              id="btn-cab-detail-taken"
+              type="button"
+              class="px-4 py-2 rounded-full bg-emerald-600 text-white font-label text-xs font-bold"
+            >
+              Mark Dose Taken
+            </button>
+            <button
+              id="btn-cab-detail-edit"
+              type="button"
+              class="px-4 py-2 rounded-full border border-slate-300 dark:border-slate-700 font-label text-xs font-bold"
+            >
+              Edit
             </button>
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <script src="/app.js"></script>
-</body>
+      <!-- Live Camera Capture Modal -->
+      <div
+        id="camera-modal"
+        class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="camera-modal-title"
+      >
+        <div
+          class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl max-w-lg w-full p-6 flex flex-col gap-4 reveal-card"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <h2
+              id="camera-modal-title"
+              class="font-headline font-bold text-lg text-slate-900 dark:text-white"
+            >
+              Capture medicine strip
+            </h2>
+            <button
+              id="btn-close-camera"
+              type="button"
+              aria-label="Close camera"
+              class="w-8 h-8 rounded-full inline-flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800"
+            >
+              <span class="material-symbols-outlined" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <p class="font-body text-sm text-slate-600 dark:text-slate-300">
+            Hold the back of the blister pack steady inside the guide so the batch code and expiry stamp are
+            crisp.
+          </p>
+          <div
+            class="relative rounded-xl overflow-hidden bg-black aspect-[4/3] flex items-center justify-center border border-slate-700"
+          >
+            <video id="camera-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+            <canvas id="camera-canvas" class="hidden"></canvas>
+            <div
+              class="pointer-events-none absolute inset-6 border-2 border-dashed border-teal-300/80 rounded-xl"
+            ></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button
+              id="btn-switch-camera"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-label text-xs font-bold"
+            >
+              <span class="material-symbols-outlined text-base" aria-hidden="true">cameraswitch</span>
+              <span>Flip Camera</span>
+            </button>
+            <div class="flex items-center gap-2">
+              <button
+                id="btn-camera-use-file"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200 dark:border-slate-700 font-label text-xs font-bold"
+              >
+                Choose File
+              </button>
+              <button
+                id="btn-capture-frame"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-gradient-to-r from-teal-700 to-emerald-600 text-white font-label text-xs font-bold"
+              >
+                Capture &amp; Verify
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="/app.js"></script>
+  </body>
 </html>
