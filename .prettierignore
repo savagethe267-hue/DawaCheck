@@ -1,0 +1,6 @@
+node_modules
+data
+uploads
+stitch_dawacheck_ai_pharmacist
+package-lock.json
+docs/*.json
